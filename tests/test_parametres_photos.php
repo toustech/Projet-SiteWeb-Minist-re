@@ -63,3 +63,6 @@ t_vrai((bool)t_db()->query("SELECT COUNT(*) FROM actualites WHERE titre='Avec im
 // Nettoyage des fichiers téléversés par ce test
 foreach (['ministre_photo'] as $c) if ($val($c)) @unlink($disque($val($c)));
 foreach (t_db()->query("SELECT image_url FROM actualites WHERE titre='Avec image'")->fetchAll(PDO::FETCH_COLUMN) as $u) if ($u) @unlink($disque($u));
+t_db()->exec("UPDATE parametres SET valeur='' WHERE cle IN ('hero_image','ministre_photo')");
+t_db()->exec("UPDATE parametres SET valeur='Chaque chantier, à la vue de tous.' WHERE cle='hero_titre'");
+t_db()->exec("DELETE FROM actualites WHERE titre='Avec image'");
