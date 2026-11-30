@@ -17,7 +17,7 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:
 
 /* Version du schéma de la base. À INCRÉMENTER à chaque modification du schéma
  * (tables, colonnes, données initiales) : installer() n'est relancée que si elle change. */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 /* ── Session durcie (pas de session pour les visiteurs du portail public) ── */
 if (!defined('PORTAIL_PUBLIC') && session_status() === PHP_SESSION_NONE) {
@@ -164,6 +164,7 @@ function installer(PDO $pdo): void
 
     // Changement de mot de passe obligatoire à la prochaine connexion
     $initial = defined('ADMIN_MDP_INITIAL') ? (string)constant('ADMIN_MDP_INITIAL') : '';
+    ensure_column($pdo, 'utilisateurs', 'derniere_connexion', 'DATETIME NULL');
     if (ensure_column($pdo, 'utilisateurs', 'doit_changer_mdp', 'TINYINT(1) NOT NULL DEFAULT 0') && $initial !== '') {
         // Migration (une seule fois) : un compte qui a encore le mot de passe initial doit le changer
         foreach ($pdo->query("SELECT id, mdp_hash FROM utilisateurs")->fetchAll() as $u) {
@@ -307,6 +308,20 @@ const MESSAGES_STATUTS = ['nouveau' => 'Nouveau', 'en_cours' => 'En cours', 'tra
 
 /* ── Helpers ───────────────────────────────────────────────────── */
 function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+/* Rôles des comptes du back-office */
+const ROLES = ['admin' => 'Administrateur', 'gestionnaire' => 'Gestionnaire', 'lecteur' => 'Lecteur'];
+
+/* Mot de passe provisoire : 12 caractères sans caractères ambigus (0/O, 1/l/I),
+ * avec au moins une majuscule, une minuscule et un chiffre (règle de compte.php). */
+function mdp_provisoire(): string {
+    $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    do {
+        $m = '';
+        for ($i = 0; $i < 12; $i++) $m .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+    } while (!preg_match('/[A-Z]/', $m) || !preg_match('/[a-z]/', $m) || !preg_match('/\d/', $m));
+    return $m;
+}
 
 /* Menu du back-office : rubrique => [libellé, [[adresse, libellé, rôles autorisés], …]] */
 const BO_TOUS = ['admin', 'gestionnaire', 'lecteur'];
@@ -473,6 +488,18 @@ function flash(string $type, string $msg): void { $_SESSION['flash'][] = [$type,
 function utilisateur(): ?array { return $_SESSION['user'] ?? null; }
 function require_login(): void {
     if (!utilisateur()) { header('Location: ' . APP_BASE . '/login.php'); exit; }
+    // Session revérifiée à chaque page : compte désactivé → déconnecté ; rôle/nom à jour
+    $st = db()->prepare("SELECT nom, role, actif, doit_changer_mdp FROM utilisateurs WHERE id = ?");
+    $st->execute([(int)utilisateur()['id']]);
+    $frais = $st->fetch();
+    if (!$frais || !(int)$frais['actif']) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        header('Location: ' . APP_BASE . '/login.php'); exit;
+    }
+    $_SESSION['user']['nom']  = $frais['nom'];
+    $_SESSION['user']['role'] = $frais['role'];
+    if ((int)$frais['doit_changer_mdp']) $_SESSION['doit_changer_mdp'] = true;
     // Mot de passe initial / réinitialisé : seule la page « Mon compte » est accessible
     if (!empty($_SESSION['doit_changer_mdp']) && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'compte.php') {
         flash('err', 'Pour des raisons de sécurité, choisissez un nouveau mot de passe avant de continuer.');

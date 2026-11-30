@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $row = $st->fetch();
         if ($row && password_verify($mdp, $row['mdp_hash'])) {
             db()->prepare("DELETE FROM connexions_echecs WHERE username=?")->execute([$username]);
+            db()->prepare("UPDATE utilisateurs SET derniere_connexion = NOW() WHERE id = ?")->execute([(int)$row['id']]);
             session_regenerate_id(true);
             $_SESSION['user'] = ['id'=>(int)$row['id'],'nom'=>$row['nom'],'role'=>$row['role'],'username'=>$row['username']];
             $_SESSION['doit_changer_mdp'] = !empty($row['doit_changer_mdp']);

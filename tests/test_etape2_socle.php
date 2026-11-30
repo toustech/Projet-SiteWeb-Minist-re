@@ -3,7 +3,7 @@
 $db = t_db();
 t_egal(1, (int)$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='messages'")->fetchColumn(), 'table messages');
 t_egal(1, (int)$db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='documents' AND COLUMN_NAME='date_limite'")->fetchColumn(), 'colonne documents.date_limite');
-t_vrai(str_starts_with(schema_signature(), '2:'), 'SCHEMA_VERSION = 2');
+t_vrai((int)explode(':', schema_signature())[0] >= 2, 'SCHEMA_VERSION ≥ 2');
 $s = function_exists('secret_formulaires') ? secret_formulaires() : '';
 t_vrai((bool)preg_match('/^[a-f0-9]{64}$/', $s), 'secret de 64 caractères hex');
 t_egal($s, function_exists('secret_formulaires') ? secret_formulaires() : 'x', 'secret stable');
