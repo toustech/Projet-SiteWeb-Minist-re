@@ -84,6 +84,10 @@ h1{font-size:1.5rem;margin:0}
     <a href="<?= APP_BASE ?>/contenus.php?type=documents" class="<?= ($_cur==='contenus.php'||$_cur==='contenu_form.php')&&$_qt==='documents'?'on':'' ?>">Documents</a>
     <a href="<?= APP_BASE ?>/contenus.php?type=alertes" class="<?= ($_cur==='contenus.php'||$_cur==='contenu_form.php')&&$_qt==='alertes'?'on':'' ?>">Alertes</a>
     <a href="<?= APP_BASE ?>/contenus.php?type=verifications" class="<?= ($_cur==='contenus.php'||$_cur==='contenu_form.php')&&$_qt==='verifications'?'on':'' ?>">Vrai/Faux</a>
+    <?php if (in_array($u['role'], ['admin', 'gestionnaire'], true)):
+      $_nbNouv = (int)db()->query("SELECT COUNT(*) FROM messages WHERE statut='nouveau'")->fetchColumn(); ?>
+    <a href="<?= APP_BASE ?>/messages.php" class="<?= in_array($_cur, ['messages.php', 'message.php'], true) ? 'on' : '' ?>">Messages<?= $_nbNouv > 0 ? ' (' . $_nbNouv . ')' : '' ?></a>
+    <?php endif; ?>
     <a href="<?= APP_BASE ?>/parametres.php" class="<?= $_cur==='parametres.php'?'on':'' ?>">Paramètres</a>
     <a href="<?= APP_BASE ?>/compte.php" class="<?= $_cur==='compte.php'?'on':'' ?>">Mon compte</a>
   </nav>
