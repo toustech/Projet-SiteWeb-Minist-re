@@ -142,6 +142,11 @@ function p_legende(): string {
     return $h . '</div>';
 }
 
+/** Nombre de projets par région : ['Dakar' => 1, …]. */
+function p_regions_projets(): array {
+    return db()->query("SELECT region, COUNT(*) FROM projets GROUP BY region")->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
 /** Pagination : page invalide/≤ 0 → 1 ; au-delà → dernière ; au moins 1 page. */
 function p_pagination(int $total, int $parPage, mixed $pageDemandee): array {
     $pages = max(1, (int)ceil($total / max(1, $parPage)));

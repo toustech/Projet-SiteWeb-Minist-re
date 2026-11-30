@@ -217,3 +217,30 @@ main:focus{outline:none}
 .doc-carte .pastille{margin-left:6px}
 .recherche-docs{display:flex;gap:10px;margin-bottom:18px;max-width:620px}
 .recherche-docs input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--trait);border-radius:10px;font:inherit}
+
+/* ── Étape 2 : démarches, régions, budget, vrai ou faux ── */
+.liste-demarches,.liste-vf{display:grid;gap:18px}
+.demarche h2{font-size:1.2rem;margin:0;flex:1;min-width:200px}
+.demarche h3{font-size:.95rem;margin:14px 0 4px}
+.demarche-infos{display:flex;gap:10px 28px;flex-wrap:wrap;margin:10px 0 0}
+.demarche-infos dt,.region-carte dt{color:var(--gris);font-size:.82rem}
+.demarche-infos dd,.region-carte dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.region-carte{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:20px;display:flex;flex-direction:column;min-width:0}
+.region-carte h2{font-size:1.2rem;margin:0}
+.region-carte dl{display:grid;gap:8px;margin:12px 0 0}
+.budget-total{display:flex;justify-content:space-between;align-items:baseline;font-size:1.1rem;margin:0 0 18px}
+.budget-total b{font-size:1.6rem;color:var(--vert)}
+.budget-liste{display:grid;gap:16px;margin-bottom:26px}
+.budget-libelle{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.92rem;margin-bottom:5px}
+.budget-libelle b{color:var(--encre);white-space:nowrap}
+.budget-barre{height:14px;background:#EAEFE7;border-radius:4px;overflow:hidden}
+.budget-barre i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.budget-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.budget-table caption{text-align:left;color:var(--gris);font-size:.85rem;margin-bottom:6px}
+.budget-table th,.budget-table td{text-align:left;padding:9px 10px;border-top:1px solid var(--trait)}
+.budget-table td{text-align:right;white-space:nowrap}
+.budget-table thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--gris)}
+.budget-table tfoot th,.budget-table tfoot td{font-weight:800}
+.vf-carte{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:18px 20px}
+.vf-tete{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.vf-affirmation{font-weight:700;font-size:1.05rem}
