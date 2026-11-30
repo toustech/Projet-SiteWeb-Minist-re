@@ -46,7 +46,7 @@ foreach (['Autoroute Mbour–Fatick–Kaolack', '100 %', '98 %', '≈ 540 Md', '
 t_absent('javascript:', $fi['corps'], 'lien dangereux non affiché');
 t_contient('data-carte=', $fi['corps'], 'carte sur la fiche');
 t_contient('<title>Autoroute Mbour–Fatick–Kaolack — Ministère des Infrastructures</title>', $fi['corps'], 'titre de page');
-t_contient('class="menu-lien actif" href="/mi-projets/portail/projets.php" aria-current="page"', $fi['corps'], 'rubrique Projets active');
+t_contient('href="/mi-projets/portail/projets.php" aria-current="page"', $fi['corps'], 'rubrique Projets active');
 $db->exec("UPDATE projets SET doc_url='https://exemple.sn/etude.pdf' WHERE id=$id");
 t_contient('href="https://exemple.sn/etude.pdf"', t_http('GET', "portail/projet.php?id=$id")['corps'], 'document https affiché');
 

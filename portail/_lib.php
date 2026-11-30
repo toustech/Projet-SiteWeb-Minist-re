@@ -10,6 +10,17 @@ if (basename((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === basename(__FILE__)
 if (!defined('PORTAIL_PUBLIC')) define('PORTAIL_PUBLIC', true);
 require_once dirname(__DIR__) . '/config.php';
 
+/* Menu du portail : rubrique => [libellé, sous-pages (page => libellé) | page directe] */
+const P_MENU = [
+    'ministere'  => ['Le Ministère', ['ministere.php' => 'Le Ministère', 'regions.php' => 'Régions', 'budget.php' => 'Budget']],
+    'projets'    => ['Projets & réseau', ['projets.php' => 'Projets & carte', 'reseau.php' => 'Réseau routier']],
+    'actualites' => ['Actualités', ['actualites.php' => 'Actualités', 'vrai-faux.php' => 'Vrai ou faux']],
+    'services'   => ['Documents & services', ['documents.php' => "Documents & appels d'offres", 'demarches.php' => 'Démarches']],
+    'contact'    => ['Contact', 'contact.php'],
+];
+/* Pages de détail rattachées à une page du menu */
+const P_MENU_ALIAS = ['projet.php' => 'projets.php', 'actualite.php' => 'actualites.php'];
+
 /* Couleurs de statut (identiques au back-office) */
 const P_COULEURS_STATUT = ['livre' => '#0B6B3A', 'cours' => '#C2622A', 'planifie' => '#4B6A86', 'arret' => '#9A3B38'];
 

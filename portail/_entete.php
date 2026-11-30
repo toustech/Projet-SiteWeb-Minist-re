@@ -2,11 +2,6 @@
 /* En-tête commun du portail — inclus par p_entete() (variables : $titre, $description, $rubrique, $carte) */
 if (!function_exists('p_entete')) { http_response_code(404); exit; }
 
-$p_menu = [
-    'ministere'  => ['Le Ministère', 'ministere.php'],
-    'projets'    => ['Projets & carte', 'projets.php'],
-    'actualites' => ['Actualités', 'actualites.php'],
-];
 // og:image doit être une URL absolue (aperçus WhatsApp, Facebook, LinkedIn)
 $p_https    = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
 $p_hote     = preg_match('/^[A-Za-z0-9.\-]+(:\d{1,5})?$/', (string)($_SERVER['HTTP_HOST'] ?? '')) ? $_SERVER['HTTP_HOST'] : 'localhost';
@@ -53,9 +48,21 @@ $p_alertes  = p_alertes();
       <span class="menu-icone" aria-hidden="true"></span> <span class="menu-texte">Menu</span>
     </button>
     <nav id="menu-principal" class="menu" aria-label="Menu principal">
-      <?php foreach ($p_menu as $cle => [$libelle, $page]): ?>
-        <a class="menu-lien<?= $rubrique === $cle ? ' actif' : '' ?>" href="<?= e(p_url($page)) ?>"<?= $rubrique === $cle ? ' aria-current="page"' : '' ?>><?= e($libelle) ?></a>
-      <?php endforeach; ?>
+      <?php $p_page = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+            $p_page = P_MENU_ALIAS[$p_page] ?? $p_page;
+      foreach (P_MENU as $cle => [$libelle, $cible]):
+        if (is_string($cible)): ?>
+        <a class="menu-lien<?= $rubrique === $cle ? ' actif' : '' ?>" href="<?= e(p_url($cible)) ?>"<?= $p_page === $cible ? ' aria-current="page"' : '' ?>><?= e($libelle) ?></a>
+      <?php else: ?>
+        <div class="menu-groupe<?= $rubrique === $cle ? ' actif' : '' ?>">
+          <button class="menu-titre" type="button" aria-expanded="false" aria-controls="sm-<?= e($cle) ?>"><?= e($libelle) ?></button>
+          <div class="sous-menu" id="sm-<?= e($cle) ?>">
+            <?php foreach ($cible as $page => $lib): ?>
+              <a class="sous-lien" href="<?= e(p_url($page)) ?>"<?= $p_page === $page ? ' aria-current="page"' : '' ?>><?= e($lib) ?></a>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      <?php endif; endforeach; ?>
     </nav>
   </div>
 </header>

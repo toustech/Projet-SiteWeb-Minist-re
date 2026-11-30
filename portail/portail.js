@@ -21,6 +21,27 @@
       });
     }
 
+    // Sous-menus : un seul ouvert ; clic / Entrée basculent, Échap et clic extérieur ferment
+    var titres = Array.prototype.slice.call(document.querySelectorAll('.menu-titre'));
+    function fermerSousMenus(sauf) {
+      titres.forEach(function (t) { if (t !== sauf) t.setAttribute('aria-expanded', 'false'); });
+    }
+    titres.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var ouvert = t.getAttribute('aria-expanded') === 'true';
+        fermerSousMenus(t);
+        t.setAttribute('aria-expanded', String(!ouvert));
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('.menu-groupe')) fermerSousMenus(null);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var ouvert = titres.filter(function (t) { return t.getAttribute('aria-expanded') === 'true'; })[0];
+      if (ouvert) { ouvert.setAttribute('aria-expanded', 'false'); ouvert.focus(); }
+    });
+
     // Cartes : <div data-carte="ID"> + <script type="application/json" id="ID">
     if (window.L) document.querySelectorAll('[data-carte]').forEach(initCarte);
   });

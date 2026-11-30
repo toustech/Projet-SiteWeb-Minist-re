@@ -42,6 +42,19 @@ p_entete('Accueil', $soustitre, 'accueil', true);
     <div class="chiffre"><b><?= $moyenne ?> %</b><span>avancement moyen des chantiers</span></div>
     <div class="chiffre"><b><?= $nb($kmReseau) ?> km</b><span>de réseau routier suivi</span></div>
   </div>
+  <nav class="acces-rapides" aria-label="Accès rapides">
+    <?php foreach ([
+        ['demarches.php', [], 'Démarches', 'Pièces, coûts, délais', '<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7"/>'],
+        ['documents.php', ['type' => "Appel d'offres"], "Appels d'offres", 'Avis en cours et clôturés', '<path d="M4 7h16v12H4z M9 7V4h6v3 M4 12h16"/>'],
+        ['reseau.php', [], 'Réseau routier', 'État des axes en temps réel', '<path d="M8 3 4 21 M16 3l4 18 M12 4v3 M12 10v3 M12 16v3"/>'],
+        ['contact.php', [], 'Contact', 'Écrire au ministère', '<path d="M3 6h18v12H3z M3 7l9 6 9-6"/>'],
+      ] as [$page, $params, $lib, $sous, $icone]): ?>
+      <a class="acces-rapide" href="<?= e(p_url($page, $params)) ?>">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><?= $icone ?></svg>
+        <span><b><?= e($lib) ?></b><small><?= e($sous) ?></small></span>
+      </a>
+    <?php endforeach; ?>
+  </nav>
 </div>
 
 <section class="section">

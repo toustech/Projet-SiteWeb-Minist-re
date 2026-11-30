@@ -21,9 +21,12 @@ if (!function_exists('p_pied')) { http_response_code(404); exit; }
     </div>
     <div>
       <h2>Le site</h2>
-      <p><a href="<?= e(p_url('ministere.php')) ?>">Le Ministère</a></p>
-      <p><a href="<?= e(p_url('projets.php')) ?>">Projets &amp; carte</a></p>
-      <p><a href="<?= e(p_url('actualites.php')) ?>">Actualités</a></p>
+      <ul class="pied-plan">
+        <?php foreach (P_MENU as [$libelle, $cible]):
+          foreach (is_string($cible) ? [$cible => $libelle] : $cible as $page => $lib): ?>
+          <li><a href="<?= e(p_url($page)) ?>"><?= e($lib) ?></a></li>
+        <?php endforeach; endforeach; ?>
+      </ul>
     </div>
   </div>
   <div class="pied-bas">

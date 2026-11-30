@@ -36,7 +36,7 @@ t_contient('28/11/2026', $a['corps'], 'date formatée');
 t_contient('Communiqué', $a['corps'], 'catégorie');
 t_egal(3, substr_count($a['corps'], 'class="actu-carte"'), '3 autres actualités');
 t_egal(0, substr_count($a['corps'], 'actualite.php?id=' . $id . '"'), "l'article ne se recommande pas lui-même");
-t_contient('class="menu-lien actif" href="/mi-projets/portail/actualites.php"', $a['corps'], 'rubrique Actualités active');
+t_contient('href="/mi-projets/portail/actualites.php" aria-current="page"', $a['corps'], 'rubrique Actualités active');
 
 $b = (int)$db->query("SELECT id FROM actualites WHERE titre='ARTICLE-BROUILLON'")->fetchColumn();
 t_egal(404, t_http('GET', "portail/actualite.php?id=$b")['code'], 'brouillon → 404');

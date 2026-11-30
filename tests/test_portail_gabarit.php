@@ -12,7 +12,7 @@ t_egal(200, $r['code'], 'Le Ministère répond');
 t_absent('Set-Cookie', $r['entetes'], 'pas de cookie de session');
 foreach (['portail/ministere.php', 'portail/projets.php', 'portail/actualites.php'] as $lien)
     t_contient('href="/mi-projets/' . $lien . '"', $r['corps'], "menu : $lien");
-t_egal(3, preg_match_all('#<a [^>]*class="menu-lien[^"]*"#', $r['corps']), 'exactement 3 rubriques au menu');
+t_egal(5, preg_match_all('#class="menu-groupe[ "]#', $r['corps']) + preg_match_all('#class="menu-lien[ "]#', $r['corps']), '5 entrées de premier niveau');
 t_contient('aria-current="page"', $r['corps'], 'rubrique active signalée');
 t_contient('République du Sénégal', $r['corps'], 'mention République du Sénégal');
 t_contient('contact@infrastructures.gouv.sn', $r['corps'], 'e-mail de contact');

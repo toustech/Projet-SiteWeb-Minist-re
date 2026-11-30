@@ -3,7 +3,8 @@
 $idP = (int)t_db()->query("SELECT MIN(id) FROM projets")->fetchColumn();
 $idA = (int)t_db()->query("SELECT MIN(id) FROM actualites WHERE statut='publie'")->fetchColumn();
 $pages = ['portail/', 'portail/ministere.php', 'portail/projets.php', "portail/projet.php?id=$idP",
-          'portail/actualites.php', "portail/actualite.php?id=$idA"];
+          'portail/actualites.php', "portail/actualite.php?id=$idA", 'portail/reseau.php', 'portail/documents.php',
+          'portail/demarches.php', 'portail/regions.php', 'portail/budget.php', 'portail/vrai-faux.php', 'portail/contact.php'];
 $vus = [];
 foreach ($pages as $page) {
     $html = t_http('GET', $page)['corps'];
