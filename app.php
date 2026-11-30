@@ -36,12 +36,20 @@ function db_nom(): string
     return ($env !== false && preg_match('/^[A-Za-z0-9_]{1,64}$/', $env)) ? $env : DB_NAME;
 }
 
+/* Signature du schéma : version manuelle + empreinte de la définition des contenus.
+ * Ajouter/modifier un champ dans ressources() (lib_contenus.php) relance donc installer()
+ * automatiquement ; pour tout autre changement de schéma, incrémenter SCHEMA_VERSION. */
+function schema_signature(): string
+{
+    return SCHEMA_VERSION . ':' . md5(serialize(ressources()));
+}
+
 /* La base est-elle déjà installée dans la version courante du schéma ? */
 function schema_a_jour(PDO $pdo): bool
 {
     try {
         $st = $pdo->query("SELECT valeur FROM parametres WHERE cle='schema_version'");
-        return (string)$st->fetchColumn() === (string)SCHEMA_VERSION;
+        return (string)$st->fetchColumn() === schema_signature();
     } catch (PDOException $e) {
         return false;   // table absente : base neuve
     }
@@ -247,7 +255,7 @@ function installer(PDO $pdo): void
 
     // Schéma à jour : les prochaines requêtes n'appelleront plus installer()
     $pdo->prepare("INSERT INTO parametres (cle,valeur) VALUES ('schema_version',?) ON DUPLICATE KEY UPDATE valeur=VALUES(valeur)")
-        ->execute([(string)SCHEMA_VERSION]);
+        ->execute([schema_signature()]);
 }
 
 /* Tous les paramètres du site sous forme de tableau clé => valeur */

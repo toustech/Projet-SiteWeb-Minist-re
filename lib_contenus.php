@@ -149,7 +149,9 @@ function contenus_installer(PDO $pdo): void {
             cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             maj_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-        // Auto-migration : ajoute les colonnes manquantes si un champ a été ajouté au schéma
+        // Auto-migration : ajoute les colonnes manquantes si un champ a été ajouté au schéma.
+        // Exécutée automatiquement : la signature du schéma (schema_signature() dans app.php)
+        // inclut une empreinte de ressources(), donc toute modification ici relance installer().
         if (function_exists('ensure_column')) {
             foreach ($r['champs'] as [$nom,, $type]) ensure_column($pdo, $t, $nom, _sql_type($type));
         }

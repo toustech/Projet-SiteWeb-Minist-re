@@ -7,7 +7,11 @@ $p_menu = [
     'projets'    => ['Projets & carte', 'projets.php'],
     'actualites' => ['Actualités', 'actualites.php'],
 ];
-$p_og_image = url_upload_sure(p_param('hero_image')) ?? (APP_BASE . '/assets/logo-mi.png');
+// og:image doit être une URL absolue (aperçus WhatsApp, Facebook, LinkedIn)
+$p_https    = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
+$p_hote     = preg_match('/^[A-Za-z0-9.\-]+(:\d{1,5})?$/', (string)($_SERVER['HTTP_HOST'] ?? '')) ? $_SERVER['HTTP_HOST'] : 'localhost';
+$p_og_image = ($p_https ? 'https://' : 'http://') . $p_hote
+            . (url_upload_sure(p_param('hero_image')) ?? (APP_BASE . '/assets/logo-mi.png'));
 $p_alertes  = p_alertes();
 ?><!DOCTYPE html>
 <html lang="fr">

@@ -6,6 +6,7 @@
  * Code de sortie 1 en cas d'échec. La base de test est créée puis supprimée.
  */
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }   // jamais exécutable depuis le web
 
 const T_PORT = 8097;
 const T_BASE = 'mi_projets_test';

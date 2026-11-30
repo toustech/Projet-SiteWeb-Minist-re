@@ -3,6 +3,7 @@
  * tests/lib.php — Outils des tests : requêtes HTTP, base de test, assertions.
  */
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }   // jamais exécutable depuis le web
 
 if (!defined('PORTAIL_PUBLIC')) define('PORTAIL_PUBLIC', true);   // pas de session côté CLI
 require_once dirname(__DIR__) . '/config.php';
