@@ -20,5 +20,47 @@
         }
       });
     }
+
+    // Cartes : <div data-carte="ID"> + <script type="application/json" id="ID">
+    if (window.L) document.querySelectorAll('[data-carte]').forEach(initCarte);
   });
+
+  var COULEURS = { livre: '#0B6B3A', cours: '#C2622A', planifie: '#4B6A86', arret: '#9A3B38' };
+
+  function echapper(t) {
+    return String(t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function initCarte(el) {
+    var source = document.getElementById(el.getAttribute('data-carte'));
+    var projets = [];
+    try { projets = JSON.parse(source ? source.textContent : '[]') || []; } catch (e) { projets = []; }
+
+    var carte = L.map(el, { scrollWheelZoom: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18, attribution: '&copy; contributeurs OpenStreetMap'
+    }).addTo(carte);
+
+    var limites = [];
+    projets.forEach(function (p) {
+      var couleur = COULEURS[p.statut] || '#5C6B61';
+      var bulle = '<b>' + echapper(p.intitule) + '</b>' + echapper(p.statut_libelle) + ' · ' + p.avancement + ' %' +
+                  '<br><a href="' + echapper(p.url) + '">Voir la fiche →</a>';
+      var forme;
+      if (p.trace) {
+        forme = L.polyline(p.trace, { color: couleur, weight: 5, opacity: .9 });
+        limites = limites.concat(p.trace);
+      } else {
+        forme = L.circleMarker(p.point, { radius: 8, color: '#fff', weight: 2, fillColor: couleur, fillOpacity: 1 });
+        limites.push(p.point);
+      }
+      forme.bindPopup(bulle).addTo(carte);
+    });
+
+    if (limites.length > 1) carte.fitBounds(limites, { padding: [30, 30], maxZoom: 12 });
+    else if (limites.length === 1) carte.setView(limites[0], 11);
+    else carte.setView([14.5, -14.5], 6);
+  }
 })();

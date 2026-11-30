@@ -56,6 +56,61 @@ function p_initiales(string $nom): string {
     return $i;
 }
 
+/** Couple [lat, lng] valide, sinon null. */
+function p_coord(mixed $lat, mixed $lng): ?array {
+    if (!is_numeric($lat) || !is_numeric($lng)) return null;
+    $la = (float)$lat; $lo = (float)$lng;
+    return ($la >= -90 && $la <= 90 && $lo >= -180 && $lo <= 180) ? [$la, $lo] : null;
+}
+
+/**
+ * Données des projets pour les cartes : tracé (≥ 2 couples valides) ou point ;
+ * un projet sans l'un ni l'autre est omis.
+ */
+function p_donnees_carte(array $projets): array {
+    $out = [];
+    foreach ($projets as $p) {
+        $trace = null;
+        $brut = json_decode((string)($p['trace'] ?? ''), true);
+        if (is_array($brut)) {
+            $pts = [];
+            foreach ($brut as $c) {
+                $pt = is_array($c) ? p_coord($c[0] ?? null, $c[1] ?? null) : null;
+                if (!$pt) { $pts = []; break; }
+                $pts[] = $pt;
+            }
+            if (count($pts) >= 2) $trace = $pts;
+        }
+        $point = p_coord($p['latitude'] ?? null, $p['longitude'] ?? null);
+        if (!$trace && !$point) continue;
+        $out[] = [
+            'id'             => (int)$p['id'],
+            'intitule'       => (string)$p['intitule'],
+            'statut'         => (string)$p['statut'],
+            'statut_libelle' => STATUTS[$p['statut']] ?? (string)$p['statut'],
+            'avancement'     => (int)($p['avancement_physique'] ?? 0),
+            'url'            => p_url('projet.php', ['id' => (int)$p['id']]),
+            'trace'          => $trace,
+            'point'          => $point,
+        ];
+    }
+    return $out;
+}
+
+/** Bloc carte : conteneur + données JSON (lues par portail.js). */
+function p_carte(array $projets, string $id, int $hauteur = 420): string {
+    $json = json_encode(p_donnees_carte($projets), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+    return '<div class="carte" data-carte="' . e($id) . '" style="height:' . $hauteur . 'px" role="region" aria-label="Carte des projets"></div>'
+         . '<script type="application/json" id="' . e($id) . '">' . $json . '</script>';
+}
+
+/** Légende des statuts. */
+function p_legende(): string {
+    $h = '<div class="legende">';
+    foreach (STATUTS as $k => $lib) $h .= '<span><i style="background:' . P_COULEURS_STATUT[$k] . '"></i>' . e($lib) . '</span>';
+    return $h . '</div>';
+}
+
 /** En-tête commun. $rubrique : accueil | ministere | projets | actualites. $carte charge Leaflet. */
 function p_entete(string $titre, string $description, string $rubrique, bool $carte = false): void {
     require __DIR__ . '/_entete.php';
