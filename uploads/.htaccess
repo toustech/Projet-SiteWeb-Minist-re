@@ -1,0 +1,4 @@
+# Dossier de téléversements : aucun script ne doit s'y exécuter.
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phar .cgi .pl .py .asp .aspx
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .phar
+Options -ExecCGI
