@@ -24,7 +24,8 @@ t_supprimer_base();
 
 // Serveur PHP intégré avec la base de test
 $env = getenv(); $env['MI_DB_NAME'] = T_BASE;
-$cmd = [PHP_BINARY, '-S', '127.0.0.1:' . T_PORT, '-t', $racine, __DIR__ . '/router.php'];
+// Mêmes limites de téléversement que .htaccess (ignoré par le serveur intégré)
+$cmd = [PHP_BINARY, '-d', 'upload_max_filesize=16M', '-d', 'post_max_size=20M', '-S', '127.0.0.1:' . T_PORT, '-t', $racine, __DIR__ . '/router.php'];
 $journal = sys_get_temp_dir() . '/mi_tests_serveur.log';
 $proc = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $journal, 'w'], 2 => ['file', $journal, 'a']], $pipes, $racine, $env);
 if (!is_resource($proc)) { fwrite(STDERR, "Impossible de lancer le serveur de test\n"); exit(1); }
@@ -46,6 +47,7 @@ try {
     $fichiers = array_slice($argv, 1) ?: array_map('basename', glob(__DIR__ . '/test_*.php'));
     foreach ($fichiers as $f) {
         $GLOBALS['t_fichier'] = $f;
+        @unlink(t_jar());                 // chaque fichier de test démarre déconnecté
         echo "▶ $f\n";
         try { require __DIR__ . '/' . basename($f); }
         catch (Throwable $e) { t_echec("exception : " . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')'); }

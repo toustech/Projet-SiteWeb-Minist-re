@@ -78,3 +78,6 @@ function t_egal(mixed $attendu, mixed $obtenu, string $msg): void {
 }
 function t_contient(string $aiguille, string $texte, string $msg): void { t_vrai(str_contains($texte, $aiguille), "$msg — « $aiguille » introuvable"); }
 function t_absent(string $aiguille, string $texte, string $msg): void { t_vrai(!str_contains($texte, $aiguille), "$msg — « $aiguille » présent"); }
+
+/** is_file sans le cache de stat de PHP (le serveur de test modifie le disque). */
+function t_fichier_existe(string $chemin): bool { clearstatcache(true, $chemin); return is_file($chemin); }

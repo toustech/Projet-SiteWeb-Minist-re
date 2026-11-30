@@ -289,6 +289,69 @@ function csrf_check(): void {
     }
 }
 
+/* ── Téléversements (partagés : contenus, paramètres) ─────────── */
+
+/* Supprime un fichier téléversé (seulement sous /mi-projets/uploads/) */
+function supprimer_upload(?string $url): void {
+    $url = url_upload_sure($url);
+    if (!$url) return;                                    // jamais une URL externe
+    $rel = substr($url, strlen(APP_BASE . '/uploads/'));
+    if ($rel === '') return;
+    $path = __DIR__ . '/uploads/' . $rel;
+    if (is_file($path)) @unlink($path);
+}
+
+/**
+ * Traite le champ fichier $champ ($type 'image' ou 'fichier' = PDF).
+ * $actuel : valeur enregistrée (lue en base, jamais depuis le formulaire).
+ * Renvoie l'URL à enregistrer : la nouvelle, l'actuelle conservée, ou null si retirée.
+ * Les erreurs sont ajoutées à $errs.
+ */
+function televerser(string $champ, string $type, ?string $actuel, bool $retirer, int $maxOctets,
+                    array &$errs, string $libelle, bool $requis = false): ?string {
+    $actuel = (string)(url_upload_sure($actuel) ?? '');
+    if ($retirer) { supprimer_upload($actuel); $actuel = ''; }
+
+    $errCode = $_FILES[$champ]['error'] ?? UPLOAD_ERR_NO_FILE;
+    // Un code d'erreur autre que "aucun fichier" : on le signale au lieu de l'ignorer.
+    if ($errCode !== UPLOAD_ERR_OK && $errCode !== UPLOAD_ERR_NO_FILE) {
+        $msg = match ($errCode) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => "fichier trop volumineux (limite du serveur)",
+            UPLOAD_ERR_PARTIAL   => "téléversement interrompu, veuillez réessayer",
+            UPLOAD_ERR_NO_TMP_DIR=> "dossier temporaire du serveur introuvable",
+            UPLOAD_ERR_CANT_WRITE=> "écriture impossible sur le serveur",
+            default              => "échec du téléversement (code $errCode)",
+        };
+        $errs[] = "« $libelle » : $msg.";
+        return $actuel ?: null;
+    }
+    if ($errCode === UPLOAD_ERR_OK && ($_FILES[$champ]['size'] ?? 0) > 0) {
+        $f = $_FILES[$champ];
+        if ($type === 'image') { $allowed = ['jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp','gif'=>'image/gif']; $sub = 'images'; }
+        else                   { $allowed = ['pdf'=>'application/pdf']; $sub = 'docs'; }
+
+        if ($f['size'] > $maxOctets) {
+            $errs[] = "« $libelle » : fichier trop volumineux (" . round($maxOctets / 1048576) . " Mo maximum).";
+            return $actuel ?: null;
+        }
+        $ext  = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
+        $mime = function_exists('finfo_open') ? (function($p){ $h=finfo_open(FILEINFO_MIME_TYPE); $m=finfo_file($h,$p); finfo_close($h); return $m; })($f['tmp_name']) : ($allowed[$ext] ?? '');
+        if (!isset($allowed[$ext]) || !in_array($mime, $allowed, true)) { $errs[] = "« $libelle » : type de fichier non autorisé ($ext)."; return $actuel ?: null; }
+        if ($type === 'image' && !@getimagesize($f['tmp_name'])) { $errs[] = "« $libelle » : image invalide."; return $actuel ?: null; }
+
+        $dir = __DIR__ . "/uploads/$sub";
+        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        $base = preg_replace('/[^a-zA-Z0-9]+/', '-', pathinfo($f['name'], PATHINFO_FILENAME));
+        $base = trim(mb_substr((string)$base, 0, 40), '-') ?: 'fichier';
+        $final = $base . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.' . $ext;
+        if (!@move_uploaded_file($f['tmp_name'], "$dir/$final")) { $errs[] = "« $libelle » : échec de l'enregistrement."; return $actuel ?: null; }
+        if ($actuel) supprimer_upload($actuel);
+        return APP_BASE . "/uploads/$sub/$final";
+    }
+    if ($requis && $actuel === '') $errs[] = "Le champ « $libelle » est obligatoire.";
+    return $actuel ?: null;
+}
+
 /* Bouton « Suppr. » : petit formulaire POST + CSRF (le jeton ne passe plus dans l'URL) */
 function bouton_suppr(string $action, array $champs, string $confirm): string {
     $h = '<form method="post" action="' . e(APP_BASE . '/' . $action) . '" style="display:inline"'
