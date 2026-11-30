@@ -67,7 +67,7 @@ require __DIR__ . '/header.php';
         <td style="text-align:right;white-space:nowrap">
           <a class="btn btn-o" style="padding:6px 11px" href="<?= APP_BASE ?>/projet_form.php?id=<?= (int)$p['id'] ?>">Modifier</a>
           <?php if (utilisateur()['role']==='admin'): ?>
-          <a class="btn btn-danger" style="padding:6px 11px" href="<?= APP_BASE ?>/projet_supprime.php?id=<?= (int)$p['id'] ?>&csrf=<?= csrf_token() ?>" onclick="return confirm('Supprimer définitivement cette fiche ?')">Suppr.</a>
+          <?= bouton_suppr('projet_supprime.php', ['id' => (int)$p['id']], 'Supprimer définitivement cette fiche ?') ?>
           <?php endif; ?>
         </td>
       </tr>

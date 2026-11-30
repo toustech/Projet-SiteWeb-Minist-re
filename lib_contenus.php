@@ -57,7 +57,7 @@ function ressources(): array {
             'champs' => [
                 ['message', 'Message affiché', 'textarea', true, null],
                 ['niveau', 'Niveau', 'select', true, ['info'=>'Information','travaux'=>'Travaux / déviation','urgent'=>'Urgent']],
-                ['lien', 'Lien (facultatif)', 'text', false, null],
+                ['lien', 'Lien (facultatif)', 'url', false, null],
                 ['date_debut', "Début d'affichage", 'date', true, null],
                 ['date_fin', "Fin d'affichage", 'date', true, null],
                 ['statut', 'Statut', 'select', true, ['publie'=>'Active','brouillon'=>'Inactive']],
@@ -149,7 +149,9 @@ function contenus_installer(PDO $pdo): void {
             cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             maj_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-        // Auto-migration : ajoute les colonnes manquantes si un champ a été ajouté au schéma
+        // Auto-migration : ajoute les colonnes manquantes si un champ a été ajouté au schéma.
+        // Exécutée automatiquement : la signature du schéma (schema_signature() dans app.php)
+        // inclut une empreinte de ressources(), donc toute modification ici relance installer().
         if (function_exists('ensure_column')) {
             foreach ($r['champs'] as [$nom,, $type]) ensure_column($pdo, $t, $nom, _sql_type($type));
         }
@@ -249,6 +251,7 @@ function contenu_nettoyer(string $type, $v) {
         'decimal'  => ($v === '' || $v === null || !is_numeric($v)) ? null : round((float)$v, 2),
         'date'     => (is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) ? $v : null,
         'textarea' => ($v === '') ? null : mb_substr((string)$v, 0, 20000),
+        'url'      => (mb_strlen((string)$v) > 255) ? null : url_sure((string)$v),
         default    => ($v === '') ? null : mb_substr((string)$v, 0, 255),
     };
 }

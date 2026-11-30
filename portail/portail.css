@@ -1,0 +1,201 @@
+/* Portail public — Ministère des Infrastructures (direction C « hybride ») */
+:root{
+  --encre:#0E1A14;--gris:#5C6B61;--papier:#F6F7F4;--blanc:#fff;--trait:#DCE2D7;
+  --vert:#0B6B3A;--vert-f:#064F2A;--vert-l:#E7F1EA;--laterite:#C2622A;--laterite-l:#FBEEE1;
+  --bleu:#4B6A86;--bleu-l:#E9EFF5;--brique:#9A3B38;--brique-l:#FBE9E8;--or:#D4A72C;
+  --rayon:14px;--ombre:0 1px 2px rgba(14,26,20,.06),0 12px 32px -16px rgba(14,26,20,.22);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--vert)}
+a:hover{color:var(--vert-f)}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px;border-radius:4px}
+h1,h2,h3{line-height:1.2;overflow-wrap:anywhere;margin:0 0 .5em}
+h1{font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(1.3rem,2.2vw,1.65rem);font-weight:800}
+h3{font-size:1.08rem;font-weight:700}
+p{margin:0 0 1em}
+.conteneur{width:min(1180px,100% - 40px);margin-inline:auto}
+.section{padding:44px 0}
+.section-titre{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.section-titre h2{margin:0}
+.lien-fleche{font-weight:700;text-decoration:none;white-space:nowrap}
+.lien-fleche::after{content:" →"}
+.chapeau{color:var(--gris);font-size:1.05rem;max-width:760px}
+.evitement{position:absolute;left:-9999px;top:0;background:var(--encre);color:#fff;padding:10px 16px;z-index:100}
+.evitement:focus{left:10px;top:10px}
+main:focus{outline:none}
+
+/* ── Bandeaux du haut ── */
+.bande-drapeau{display:flex;height:5px}.bande-drapeau i{flex:1}
+.bande-drapeau i:nth-child(1){background:#00853F}.bande-drapeau i:nth-child(2){background:#FDEF42}.bande-drapeau i:nth-child(3){background:#E31B23}
+.barre-gouv{background:var(--encre);color:#DFE8E0;font-size:.78rem;letter-spacing:.02em}
+.barre-gouv .conteneur{display:flex;justify-content:space-between;gap:12px;padding:7px 0;flex-wrap:wrap}
+.barre-gouv a{color:#DFE8E0;text-decoration:none}.barre-gouv a:hover{color:#fff;text-decoration:underline}
+
+/* ── En-tête ── */
+.entete{background:var(--blanc);border-bottom:1px solid var(--trait);position:sticky;top:0;z-index:50}
+.entete-in{display:flex;align-items:center;gap:20px;padding:12px 0;flex-wrap:wrap}
+.marque{display:flex;align-items:center;gap:14px;color:var(--encre);text-decoration:none}
+.marque img{width:52px;height:52px;object-fit:contain;border:1px solid var(--trait);border-radius:12px;padding:3px;background:#fff}
+.marque b{display:block;font-size:1.08rem;line-height:1.15}
+.marque small{color:var(--gris);font-size:.78rem}
+.menu{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.menu-lien{color:#2C3A32;text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 14px;border-radius:9px}
+.menu-lien:hover{background:var(--vert-l);color:var(--vert)}
+.menu-lien.actif{background:var(--vert-l);color:var(--vert);box-shadow:inset 0 -3px 0 var(--vert)}
+.menu-bouton{display:none;margin-left:auto;align-items:center;gap:8px;background:#fff;border:1px solid var(--trait);border-radius:9px;padding:9px 14px;font:inherit;font-weight:700;color:var(--encre);cursor:pointer}
+.menu-icone,.menu-icone::before,.menu-icone::after{display:block;width:18px;height:2px;background:currentColor;border-radius:2px;position:relative}
+.menu-icone::before,.menu-icone::after{content:"";position:absolute;left:0}
+.menu-icone::before{top:-6px}.menu-icone::after{top:6px}
+
+/* ── Alertes ── */
+.alerte{font-size:.92rem;border-bottom:1px solid}
+.alerte .conteneur{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:9px 0}
+.alerte b{text-transform:uppercase;font-size:.74rem;letter-spacing:.06em}
+.alerte a{font-weight:700;margin-left:auto}
+.alerte-info{background:var(--bleu-l);color:#2F4A63;border-color:#CBD8E6}.alerte-info a{color:#2F4A63}
+.alerte-travaux{background:var(--laterite-l);color:#8A4517;border-color:#F0D5BD}.alerte-travaux a{color:#8A4517}
+.alerte-urgent{background:var(--brique-l);color:#7E2A27;border-color:#EBC4C2}.alerte-urgent a{color:#7E2A27}
+
+/* ── Accueil : photo + recherche ── */
+.heros{position:relative;color:#fff;text-align:center;background:linear-gradient(135deg,#0B6B3A 0%,#064F2A 55%,#0E1A14 100%) center/cover no-repeat}
+.heros::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,20,.25),rgba(14,26,20,.7))}
+.heros-in{position:relative;padding:86px 0 110px;width:min(760px,100% - 40px);margin-inline:auto}
+.heros h1{color:#fff;font-size:clamp(2rem,4.6vw,3.2rem);margin-bottom:.35em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.heros p{font-size:clamp(1rem,1.6vw,1.15rem);opacity:.95;margin:0 auto 26px;max-width:640px}
+.recherche{display:flex;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 16px 40px -14px rgba(0,0,0,.55);max-width:620px;margin:0 auto}
+.recherche input{flex:1;min-width:0;border:0;padding:16px 18px;font:inherit;color:var(--encre)}
+.recherche input:focus{outline:none}
+.recherche:focus-within{outline:3px solid var(--or)}
+.recherche button{border:0;background:var(--vert);color:#fff;font:inherit;font-weight:700;padding:0 24px;cursor:pointer}
+.recherche button:hover{background:var(--vert-f)}
+
+/* ── Chiffres clés ── */
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative;margin-top:-52px}
+.chiffre{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:18px 20px}
+.chiffre b{display:block;font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;color:var(--vert);line-height:1.15}
+.chiffre span{color:var(--gris);font-size:.9rem}
+.chiffre.laterite b{color:var(--laterite)}
+
+/* ── Cartes géographiques ── */
+.carte{height:420px;border-radius:var(--rayon);border:1px solid var(--trait);background:#DDE7DA;overflow:hidden;z-index:0}
+.legende{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.85rem;color:var(--gris)}
+.legende span{display:inline-flex;align-items:center;gap:6px}
+.legende i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.leaflet-popup-content{font:14px/1.45 "Segoe UI",system-ui,sans-serif;margin:12px 14px}
+.leaflet-popup-content b{display:block;margin-bottom:2px}
+
+/* ── Mise en page accueil ── */
+.duo{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start}
+.bloc{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:24px}
+
+/* ── Ministre ── */
+.ministre{display:flex;gap:18px;align-items:flex-start}
+.ministre img,.initiales{width:96px;height:96px;border-radius:50%;flex:none;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 1px var(--trait)}
+.initiales{display:grid;place-items:center;background:var(--vert-l);color:var(--vert);font-weight:800;font-size:1.6rem}
+.ministre-nom{font-weight:800;font-size:1.1rem;margin:0}
+.ministre-titre{color:var(--gris);font-size:.88rem;margin:0 0 10px}
+.citation{font-style:italic;color:#2C3A32}
+.ministre-grand .ministre img,.ministre-grand .initiales{width:150px;height:150px;font-size:2.3rem}
+
+/* ── Cartes de contenu (actualités, projets, structures) ── */
+.grille-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.actu-carte,.projet-carte,.structure{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--ombre);min-width:0}
+.actu-carte img,.actu-visuel{width:100%;aspect-ratio:16/9;object-fit:cover;background:linear-gradient(135deg,#0B6B3A,#064F2A 60%,#C2622A)}
+.actu-corps,.projet-corps{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.surtitre{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--laterite)}
+.actu-carte h3,.projet-carte h3{margin:0;overflow-wrap:anywhere}
+.actu-carte h3 a,.projet-carte h3 a{color:var(--encre);text-decoration:none}
+.actu-carte h3 a:hover,.projet-carte h3 a:hover{color:var(--vert);text-decoration:underline}
+.actu-carte p,.projet-carte p{margin:0;color:var(--gris);font-size:.92rem}
+.meta{color:var(--gris);font-size:.86rem}
+
+/* ── Statuts et avancement ── */
+.pastille{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.s-livre{background:var(--vert-l);color:var(--vert)}.s-cours{background:var(--laterite-l);color:var(--laterite)}
+.s-planifie{background:var(--bleu-l);color:var(--bleu)}.s-arret{background:var(--brique-l);color:var(--brique)}
+.barre{height:8px;border-radius:999px;background:#EAEFE7;overflow:hidden}
+.barre i{display:block;height:100%;background:linear-gradient(90deg,var(--vert),#17864A)}
+.barre.financier i{background:linear-gradient(90deg,var(--laterite),#D8843F)}
+.avancement{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:.86rem}
+.avancement b{font-size:.9rem}
+
+/* ── Filtres et pagination ── */
+.filtres{display:grid;grid-template-columns:2fr repeat(3,1fr) auto;gap:12px;align-items:end;margin-bottom:22px}
+.filtres label{display:block;font-weight:600;font-size:.85rem;margin-bottom:6px}
+.filtres input,.filtres select{width:100%;padding:11px 12px;border:1px solid var(--trait);border-radius:10px;font:inherit;background:#fff}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--vert);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.bouton:hover{background:var(--vert-f);color:#fff}
+.bouton.clair{background:#fff;color:var(--encre);border:1px solid var(--trait)}
+.bouton.clair:hover{border-color:var(--vert);color:var(--vert)}
+.onglets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.onglets a{padding:8px 14px;border-radius:999px;border:1px solid var(--trait);background:#fff;color:var(--encre);text-decoration:none;font-weight:600;font-size:.9rem}
+.onglets a[aria-current]{background:var(--vert);border-color:var(--vert);color:#fff}
+.compteur{color:var(--gris);margin:0 0 14px}
+.pagination{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.pagination a,.pagination span{min-width:42px;text-align:center;padding:9px 12px;border-radius:9px;border:1px solid var(--trait);background:#fff;text-decoration:none;color:var(--encre);font-weight:600}
+.pagination [aria-current]{background:var(--vert);border-color:var(--vert);color:#fff}
+.vide{background:#fff;border:1px dashed var(--trait);border-radius:var(--rayon);padding:36px;text-align:center;color:var(--gris)}
+
+/* ── Fiche projet / article ── */
+.fil{font-size:.88rem;color:var(--gris);margin-bottom:14px}
+.fil a{color:var(--gris)}
+.fiche{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start}
+.fiche dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:.94rem}
+.fiche dt{color:var(--gris)}.fiche dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.article{max-width:780px}
+.article .visuel{border-radius:var(--rayon);margin:18px 0 24px;aspect-ratio:16/9;object-fit:cover;width:100%}
+.article .corps{font-size:1.06rem}
+
+/* ── Organigramme ── */
+.programme{margin-bottom:34px}
+.programme h3{font-size:1.1rem;color:var(--vert);border-bottom:2px solid var(--vert-l);padding-bottom:8px;margin-bottom:16px}
+.structure{padding:18px}
+.structure .sigle{font-weight:800;color:var(--laterite);font-size:.9rem;letter-spacing:.03em}
+.structure h4{margin:2px 0 4px;font-size:1rem;overflow-wrap:anywhere}
+.structure p{margin:0 0 6px;font-size:.9rem;color:var(--gris)}
+
+/* ── Pied de page ── */
+.pied{background:var(--encre);color:#B9C6BD;margin-top:40px;font-size:.92rem}
+.pied a{color:#DFE8E0;text-decoration:none}.pied a:hover{color:#fff;text-decoration:underline}
+.pied-grille{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;padding:40px 0 28px}
+.pied h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:#fff;margin-bottom:12px}
+.pied p{margin:0 0 6px}
+.pied-marque{display:flex;align-items:center;gap:12px;color:#fff;margin-bottom:8px}
+.pied-marque img{background:#fff;border-radius:10px;padding:3px}
+.pied-bas{border-top:1px solid rgba(255,255,255,.1)}
+.pied-bas .conteneur{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;font-size:.82rem}
+.page-vide{text-align:center;padding:90px 0}
+
+/* ── Adaptations ── */
+@media (max-width:900px){
+  .menu-bouton{display:inline-flex}
+  .js .menu{display:none;width:100%;flex-direction:column;margin-left:0}
+  .js .menu.ouvert{display:flex}
+  .menu{width:100%;margin-left:0}
+  .duo,.fiche{grid-template-columns:1fr}
+  .grille-3{grid-template-columns:1fr 1fr}
+  .chiffres{grid-template-columns:1fr 1fr}
+  .filtres{grid-template-columns:1fr 1fr}
+  .filtres .recherche-champ{grid-column:1/-1}
+  .pied-grille{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  body{font-size:15px}
+  .entete-in{gap:12px}
+  .marque{gap:10px;min-width:0;flex:1}
+  .marque b{font-size:.9rem}.marque small{font-size:.72rem}.marque img{width:44px;height:44px}
+  .menu-bouton{padding:11px 12px}
+  .menu-bouton .menu-texte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .barre-gouv a{display:none}
+  .grille-3,.pied-grille,.filtres{grid-template-columns:1fr}
+  .heros-in{padding:56px 0 90px}
+  .carte{height:320px}
+  .section{padding:32px 0}
+  .ministre{flex-direction:column;align-items:center;text-align:center}
+  .barre-gouv .conteneur{justify-content:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

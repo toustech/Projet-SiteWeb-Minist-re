@@ -50,6 +50,9 @@ $out = array_map(function ($row) use ($r) {
             'checkbox' => (bool)$v,
             'number'   => $v !== null ? (int)$v : null,
             'decimal'  => $v !== null ? (float)$v : null,
+            // Liens filtrés en sortie aussi : protège le portail contre les données antérieures
+            'url'      => url_sure($v),
+            'image', 'fichier' => url_upload_sure($v) ?? url_sure($v),
             default    => $v,
         };
     }

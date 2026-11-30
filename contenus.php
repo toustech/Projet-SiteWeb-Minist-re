@@ -50,7 +50,7 @@ function _aff($type, $champs, $col, $val) {
         <td style="text-align:right;white-space:nowrap">
           <a class="btn btn-o" style="padding:6px 11px" href="<?= APP_BASE ?>/contenu_form.php?type=<?= e($type) ?>&id=<?= (int)$row['id'] ?>">Modifier</a>
           <?php if (utilisateur()['role']==='admin'): ?>
-          <a class="btn btn-danger" style="padding:6px 11px" href="<?= APP_BASE ?>/contenu_supprime.php?type=<?= e($type) ?>&id=<?= (int)$row['id'] ?>&csrf=<?= csrf_token() ?>" onclick="return confirm('Supprimer ce contenu ?')">Suppr.</a>
+          <?= bouton_suppr('contenu_supprime.php', ['type' => $type, 'id' => (int)$row['id']], 'Supprimer ce contenu ?') ?>
           <?php endif; ?>
         </td>
       </tr>

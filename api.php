@@ -49,7 +49,7 @@ $fmt = fn($r) => [
     'statut'=>$r['statut'],
     'statut_libelle'=>STATUTS[$r['statut']] ?? $r['statut'],
     'description'=>$r['description'],
-    'document'=>$r['doc_url'],
+    'document'=>url_sure($r['doc_url']),   // filtré aussi en sortie (données antérieures)
     'trace'=>(!empty($r['trace']) ? json_decode($r['trace'], true) : null),   // liste [lat,lng] ou null
     'longueur_km'=>$r['longueur_km']!==null?(float)$r['longueur_km']:null,
     'maj'=>$r['maj_le'],

@@ -39,7 +39,7 @@ require __DIR__ . '/header.php';
         <td style="white-space:nowrap">
           <a class="btn btn-o" href="<?= APP_BASE ?>/reseau_form.php?id=<?= (int)$a['id'] ?>">Modifier</a>
           <?php if (utilisateur()['role'] === 'admin'): ?>
-            <a class="btn btn-danger" href="<?= APP_BASE ?>/reseau_supprime.php?id=<?= (int)$a['id'] ?>&csrf=<?= e(csrf_token()) ?>" onclick="return confirm('Supprimer cet axe ?')">Suppr.</a>
+            <?= bouton_suppr('reseau_supprime.php', ['id' => (int)$a['id']], 'Supprimer cet axe ?') ?>
           <?php endif; ?>
         </td>
       </tr>
