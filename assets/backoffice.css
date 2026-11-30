@@ -113,3 +113,9 @@ body.connexion{min-height:100vh;display:grid;place-items:center;background:radia
 .connexion button:hover{background:var(--green-d)}
 .connexion .err{background:#FBE9E8;color:#9A3B38;padding:10px 13px;border-radius:9px;font-size:.88rem;margin-bottom:6px;font-weight:600}
 .connexion .bo-bande{border-radius:4px;overflow:hidden;margin-bottom:22px}
+
+/* Téléphone : les grilles écrites dans les pages passent en une colonne, les tableaux défilent */
+@media (max-width:800px){
+  .wrap [style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  .wrap .card{overflow-x:auto !important}
+}
