@@ -16,6 +16,9 @@ if ($intitule === '' || mb_strlen($intitule) > 200) $errs[] = "L'intitulé est o
 if (!isset(SECTEURS[$secteur])) $errs[] = "Secteur invalide.";
 if (!in_array($region, REGIONS, true)) $errs[] = "Région invalide.";
 if (!isset(STATUTS[$statut])) $errs[] = "Statut invalide.";
+$docUrl = trim((string)($_POST['doc_url'] ?? ''));
+if ($docUrl !== '' && (mb_strlen($docUrl) > 255 || url_sure($docUrl) === null))
+    $errs[] = "Lien document invalide : il doit commencer par https:// (ou http://).";
 
 $clamp = fn($v) => max(0, min(100, (int)$v));
 $numOrNull = function($v) { $v = trim((string)$v); return $v === '' ? null : (float)str_replace(',', '.', $v); };
@@ -58,7 +61,7 @@ $data = [
     'avancement_physique'=>$clamp($_POST['avancement_physique'] ?? 0),
     'avancement_financier'=>$clamp($_POST['avancement_financier'] ?? 0),
     'description'=>trim($_POST['description'] ?? '') ?: null,
-    'doc_url'=>mb_substr(trim($_POST['doc_url'] ?? ''),0,255) ?: null,
+    'doc_url'=>url_sure($docUrl),
 ];
 
 if ($id) {

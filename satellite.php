@@ -58,6 +58,51 @@ if ($when === 'avant') {
     $from = date('Y-m-d', strtotime('-4 months'));
 }
 
+/* ── Cache serveur + plafond journalier (protège le quota Sentinel Hub) ──
+ * L'endpoint est public : sans cache, chaque visiteur (ou un robot) consommerait
+ * le quota. Une image est demandée au plus une fois par projet/vue/période :
+ * « avant » est figée (30 j), « après » change au plus chaque jour. Les échecs
+ * sont aussi mémorisés (6 h) pour ne pas relancer l'API en boucle. */
+$cacheDir = sys_get_temp_dir() . '/mi_satellite';
+if (!is_dir($cacheDir)) @mkdir($cacheDir, 0700, true);
+$cle      = hash('sha256', json_encode([$id, $when, $bbox, $from, $to]));
+$fImg     = "$cacheDir/$cle.jpg";
+$fEchec   = "$cacheDir/$cle.echec";
+$ttl      = ($when === 'avant') ? 30 * 86400 : 86400;
+
+if (is_file($fImg) && filemtime($fImg) > time() - $ttl) {
+    header('Content-Type: image/jpeg');
+    header('Cache-Control: public, max-age=86400');
+    header('X-Cache: HIT');
+    readfile($fImg);
+    exit;
+}
+if (is_file($fEchec) && filemtime($fEchec) > time() - 6 * 3600) {
+    http_response_code(502);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['erreur' => "Aucune image satellite disponible pour cette zone/période."], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+/* Plafond d'appels à l'API par jour (tous visiteurs confondus) */
+$quotaJour = defined('SENTINEL_QUOTA_JOUR') ? (int)constant('SENTINEL_QUOTA_JOUR') : 300;
+$fCompteur = "$cacheDir/compteur-" . date('Ymd') . '.txt';
+$fh = @fopen($fCompteur, 'c+');
+if ($fh) {
+    flock($fh, LOCK_EX);
+    $n = (int)stream_get_contents($fh);
+    if ($n >= $quotaJour) {
+        flock($fh, LOCK_UN); fclose($fh);
+        http_response_code(429);
+        header('Retry-After: 3600');
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['erreur' => "Imagerie satellite momentanément indisponible (plafond journalier atteint)."], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    ftruncate($fh, 0); rewind($fh); fwrite($fh, (string)($n + 1));
+    flock($fh, LOCK_UN); fclose($fh);
+}
+
 /* ── Requête HTTPS via flux natifs (sans dépendance à l'extension cURL) ──
  * Renvoie [code, corps, content_type]. Vérification SSL via le bundle CA fourni. */
 function http_request(string $url, string $method, array $headers, string $body): array {
@@ -132,7 +177,8 @@ function sentinel_token(): ?string {
     return $d['access_token'];
 }
 
-$debug = isset($_GET['debug']);
+// Mode diagnostic réservé aux administrateurs connectés
+$debug = isset($_GET['debug']) && (utilisateur()['role'] ?? '') === 'admin';
 $token = sentinel_token();
 if (!$token) {
     if ($debug) { header('Content-Type: application/json; charset=utf-8');
@@ -179,12 +225,15 @@ $payload = [
 );
 
 if ($code === 200 && $img !== '' && stripos((string)$ctype, 'image') !== false) {
+    @file_put_contents($fImg, $img, LOCK_EX);
     header('Content-Type: image/jpeg');
     header('Cache-Control: public, max-age=86400'); // 24 h
+    header('X-Cache: MISS');
     echo $img;
     exit;
 }
 
+@touch($fEchec);
 error_log("satellite.php: Process HTTP $code ctype=$ctype — " . substr($img, 0, 300));
 http_response_code(502);
 header('Content-Type: application/json; charset=utf-8');

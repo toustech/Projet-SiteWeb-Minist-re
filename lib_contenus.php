@@ -57,7 +57,7 @@ function ressources(): array {
             'champs' => [
                 ['message', 'Message affiché', 'textarea', true, null],
                 ['niveau', 'Niveau', 'select', true, ['info'=>'Information','travaux'=>'Travaux / déviation','urgent'=>'Urgent']],
-                ['lien', 'Lien (facultatif)', 'text', false, null],
+                ['lien', 'Lien (facultatif)', 'url', false, null],
                 ['date_debut', "Début d'affichage", 'date', true, null],
                 ['date_fin', "Fin d'affichage", 'date', true, null],
                 ['statut', 'Statut', 'select', true, ['publie'=>'Active','brouillon'=>'Inactive']],
@@ -249,6 +249,7 @@ function contenu_nettoyer(string $type, $v) {
         'decimal'  => ($v === '' || $v === null || !is_numeric($v)) ? null : round((float)$v, 2),
         'date'     => (is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) ? $v : null,
         'textarea' => ($v === '') ? null : mb_substr((string)$v, 0, 20000),
+        'url'      => (mb_strlen((string)$v) > 255) ? null : url_sure((string)$v),
         default    => ($v === '') ? null : mb_substr((string)$v, 0, 255),
     };
 }

@@ -30,7 +30,9 @@ function supprimer_upload(?string $url): void {
 
 /* Traite un champ de type image / fichier : renvoie l'URL à stocker (ou null) */
 function traiter_upload(string $nom, string $t, array &$errs, string $lib, bool $req): ?string {
-    $actuel = trim((string)($_POST[$nom . '_actuel'] ?? ''));
+    // Valeur actuelle relue en base (jamais depuis le formulaire, qui est falsifiable)
+    global $actuels;
+    $actuel = (string)(url_upload_sure($actuels[$nom] ?? '') ?? '');
     if (!empty($_POST[$nom . '_suppr'])) { supprimer_upload($actuel); $actuel = ''; }
 
     $errCode = $_FILES[$nom]['error'] ?? UPLOAD_ERR_NO_FILE;
@@ -70,6 +72,14 @@ function traiter_upload(string $nom, string $t, array &$errs, string $lib, bool 
     return $actuel ?: null;
 }
 
+// Fichiers déjà associés à l'enregistrement (lus en base)
+$actuels = [];
+if ($id) {
+    $st = db()->prepare("SELECT * FROM `$type` WHERE id=?"); $st->execute([$id]);
+    $actuels = $st->fetch() ?: [];
+    if (!$actuels) { http_response_code(404); exit('Contenu introuvable.'); }
+}
+
 // Validation + nettoyage générique
 $data = []; $errs = [];
 foreach ($r['champs'] as [$nom,$lib,$t,$req,$opts]) {
@@ -80,6 +90,9 @@ foreach ($r['champs'] as [$nom,$lib,$t,$req,$opts]) {
         if (!in_array((string)$raw, array_map('strval',$valides), true)) $raw = $req ? '' : null;
     }
     $clean = contenu_nettoyer($t, $raw);
+    if ($t === 'url' && $clean === null && trim((string)$raw) !== '') {
+        $errs[] = "« $lib » : lien invalide (il doit commencer par https:// ou /).";
+    }
     if ($req && ($clean === null || $clean === '')) $errs[] = "Le champ « $lib » est obligatoire.";
     $data[$nom] = $clean;
 }

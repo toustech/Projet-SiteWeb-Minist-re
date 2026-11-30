@@ -20,10 +20,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('err', 'Le mot de passe doit contenir au moins une majuscule, une minuscule et un chiffre.');
     } elseif ($nouv !== $conf) {
         flash('err', 'La confirmation ne correspond pas au nouveau mot de passe.');
+    } elseif (hash_equals($actuel, $nouv)) {
+        flash('err', 'Le nouveau mot de passe doit être différent de l’actuel.');
     } else {
-        db()->prepare("UPDATE utilisateurs SET mdp_hash=? WHERE id=?")
+        db()->prepare("UPDATE utilisateurs SET mdp_hash=?, doit_changer_mdp=0 WHERE id=?")
             ->execute([password_hash($nouv, PASSWORD_DEFAULT), utilisateur()['id']]);
+        session_regenerate_id(true);
+        $dejaForce = !empty($_SESSION['doit_changer_mdp']);
+        unset($_SESSION['doit_changer_mdp']);
         flash('ok', 'Mot de passe modifié.');
+        if ($dejaForce) { header('Location: ' . APP_BASE . '/index.php'); exit; }
     }
     header('Location: ' . APP_BASE . '/compte.php');
     exit;

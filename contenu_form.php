@@ -43,7 +43,6 @@ require __DIR__ . '/header.php';
           <?php endforeach; ?>
         </select>
       <?php elseif ($t === 'image' || $t === 'fichier'): ?>
-        <input type="hidden" name="<?= $nom ?>_actuel" value="<?= e((string)$v) ?>">
         <?php if ($v): ?>
           <div style="margin:4px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
             <?php if ($t === 'image'): ?>
@@ -57,7 +56,7 @@ require __DIR__ . '/header.php';
         <input id="f_<?= $nom ?>" name="<?= $nom ?>" type="file" accept="<?= $t==='image'?'image/png,image/jpeg,image/webp,image/gif':'application/pdf' ?>">
         <p class="muted" style="font-size:.78rem;margin:4px 0 2px"><?= $t==='image'?'JPEG, PNG, WebP ou GIF — 8 Mo max. Laissez vide pour conserver la photo actuelle.':'PDF — 15 Mo max. Laissez vide pour conserver le fichier actuel.' ?></p>
       <?php else: ?>
-        <input id="f_<?= $nom ?>" name="<?= $nom ?>" type="<?= ($t==='number'||$t==='decimal')?'number':($t==='date'?'date':'text') ?>"<?= $t==='decimal'?' step="0.01"':'' ?> value="<?= e((string)$v) ?>"<?= $req?' required':'' ?>>
+        <input id="f_<?= $nom ?>" name="<?= $nom ?>" type="<?= ($t==='number'||$t==='decimal')?'number':($t==='date'?'date':'text') ?>"<?= $t==='decimal'?' step="0.01"':'' ?> value="<?= e((string)$v) ?>"<?= $req?' required':'' ?><?= $t==='url'?' maxlength="255" placeholder="https://… ou /chemin"':'' ?>>
       <?php endif; ?>
     <?php endif; ?>
   <?php endforeach; ?>
