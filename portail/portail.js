@@ -22,22 +22,35 @@
     }
 
     // Sous-menus : un seul ouvert ; clic / Entrée basculent, Échap et clic extérieur ferment
+    // Sur téléphone, les sous-menus sont toujours affichés : l'état annoncé doit le dire.
     var titres = Array.prototype.slice.call(document.querySelectorAll('.menu-titre'));
+    var mobile = window.matchMedia ? window.matchMedia('(max-width:900px)') : { matches: false };
     function fermerSousMenus(sauf) {
+      if (mobile.matches) return;
       titres.forEach(function (t) { if (t !== sauf) t.setAttribute('aria-expanded', 'false'); });
     }
+    function etatSelonEcran() {
+      titres.forEach(function (t) { t.setAttribute('aria-expanded', mobile.matches ? 'true' : 'false'); });
+    }
+    etatSelonEcran();
+    if (mobile.addEventListener) mobile.addEventListener('change', etatSelonEcran);
     titres.forEach(function (t) {
       t.addEventListener('click', function () {
+        if (mobile.matches) return;
         var ouvert = t.getAttribute('aria-expanded') === 'true';
         fermerSousMenus(t);
         t.setAttribute('aria-expanded', String(!ouvert));
+      });
+      // Le focus quitte le groupe (Tab vers une autre rubrique…) : on referme
+      t.parentNode.addEventListener('focusout', function (e) {
+        if (!mobile.matches && !(e.relatedTarget && t.parentNode.contains(e.relatedTarget))) t.setAttribute('aria-expanded', 'false');
       });
     });
     document.addEventListener('click', function (e) {
       if (!e.target.closest || !e.target.closest('.menu-groupe')) fermerSousMenus(null);
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || mobile.matches) return;
       var ouvert = titres.filter(function (t) { return t.getAttribute('aria-expanded') === 'true'; })[0];
       if (ouvert) { ouvert.setAttribute('aria-expanded', 'false'); ouvert.focus(); }
     });

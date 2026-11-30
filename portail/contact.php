@@ -13,7 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($v as $k => $_) $v[$k] = $champ($k);
 
     // 1. Champ piège rempli : un robot → faux succès, rien n'est enregistré
-    if ($champ('site_web') !== '') {
+    // (nom sans signification pour que l'autoremplissage des navigateurs ne le remplisse jamais)
+    if ($champ('zx_verif') !== '') {
         header('Location: ' . p_url('contact.php', ['envoye' => 'MI-MSG-0000-000000']), true, 302);
         exit;
     }
@@ -87,8 +88,8 @@ p_entete('Contact', "Contacter le Ministère des Infrastructures : formulaire, c
           <form method="post" action="<?= e(p_url('contact.php')) ?>" class="formulaire" novalidate>
             <input type="hidden" name="jeton" value="<?= e(p_jeton()) ?>">
             <div class="champ-piege" aria-hidden="true">
-              <label for="c-site">Ne pas remplir ce champ</label>
-              <input id="c-site" name="site_web" type="text" tabindex="-1" autocomplete="off" value="">
+              <label for="c-zx">Ne pas remplir ce champ</label>
+              <input id="c-zx" name="zx_verif" type="text" tabindex="-1" autocomplete="new-password" value="">
             </div>
             <div class="grille-champs">
               <div><label for="c-nom">Nom et prénom *</label>

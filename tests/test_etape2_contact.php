@@ -6,14 +6,14 @@ $db->exec('DELETE FROM messages');
 $jeton = fn(int $age) => function_exists('p_jeton') ? p_jeton(time() - $age) : 'absent';
 $ok = fn(array $x = []) => array_merge(['jeton' => $jeton(10), 'nom' => 'Awa Diop', 'email' => 'awa@example.sn',
    'telephone' => '', 'objet' => 'Question générale', 'region' => 'Thiès', 'message' => str_repeat('Bonjour, ', 4),
-   'consentement' => '1', 'site_web' => ''], $x);
+   'consentement' => '1', 'zx_verif' => ''], $x);
 
 $g = t_http('GET', 'portail/contact.php');
 t_egal(200, $g['code'], 'page contact');
 t_contient('<title>Contact — Ministère des Infrastructures</title>', $g['corps'], 'titre');
 t_absent('Set-Cookie', $g['entetes'], 'toujours sans session');
 t_contient('name="jeton"', $g['corps'], 'jeton dans le formulaire');
-t_contient('name="site_web"', $g['corps'], 'champ piège présent');
+t_contient('name="zx_verif"', $g['corps'], 'champ piège présent');
 t_contient('Vos informations sont utilisées uniquement pour traiter votre demande et ne sont jamais publiées.', $g['corps'], 'mention de confidentialité');
 t_contient('Sphère ministérielle', $g['corps'], 'coordonnées');
 t_contient('Directions régionales', $g['corps'], 'directions régionales');
@@ -46,7 +46,7 @@ t_contient('Merci d&#039;indiquer votre nom', t_http('POST', 'portail/contact.ph
 t_egal(422, t_http('POST', 'portail/contact.php', ['nom' => ['x'], 'email' => ['y']])['code'], 'champs en tableau : 422 sans erreur PHP');
 
 // Anti-robots
-t_egal(302, t_http('POST', 'portail/contact.php', $ok(['site_web' => 'http://spam']))['code'], 'piège : faux succès');
+t_egal(302, t_http('POST', 'portail/contact.php', $ok(['zx_verif' => 'http://spam']))['code'], 'piège : faux succès');
 t_egal($avant, $n(), 'piège : rien enregistré');
 foreach (['trop_rapide' => $jeton(1), 'expire' => $jeton(7300), 'invalide' => (time() - 10) . '.deadbeef', 'vide' => ''] as $cas => $j) {
     $x = t_http('POST', 'portail/contact.php', $ok(['jeton' => $j]));

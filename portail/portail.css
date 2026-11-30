@@ -272,7 +272,9 @@ main:focus{outline:none}
 .menu-titre:hover,.menu-groupe.actif>.menu-titre{background:var(--vert-l);color:var(--vert)}
 .menu-groupe.actif>.menu-titre{box-shadow:inset 0 -3px 0 var(--vert)}
 .sous-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:240px;background:#fff;border:1px solid var(--trait);border-radius:12px;box-shadow:var(--ombre);padding:6px;z-index:60}
-.menu-groupe:hover>.sous-menu,.menu-groupe:focus-within>.sous-menu,.menu-titre[aria-expanded="true"]+.sous-menu{display:block}
+.menu-groupe:hover>.sous-menu,.menu-titre[aria-expanded="true"]+.sous-menu{display:block}
+/* Pont invisible : la souris ne « tombe » pas dans l'espace entre la rubrique et son sous-menu */
+.sous-menu::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
 .sous-lien{display:block;padding:9px 12px;border-radius:8px;color:var(--encre);text-decoration:none;font-weight:600;font-size:.93rem}
 .sous-lien:hover{background:var(--vert-l);color:var(--vert)}
 .sous-lien[aria-current="page"]{background:var(--vert-l);color:var(--vert)}
@@ -290,6 +292,7 @@ main:focus{outline:none}
   .menu-titre{width:100%;justify-content:space-between;padding:12px 6px;cursor:default}
   .menu-titre::after{display:none}
   .sous-menu{display:block;position:static;box-shadow:none;border:0;padding:0 0 6px 10px;min-width:0}
+  .sous-menu::before{display:none}
   .menu-lien{padding:12px 6px}
   .acces-rapides{grid-template-columns:1fr 1fr}
 }
