@@ -15,14 +15,36 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https://*.tile.openstreetmap.org https://*.arcgisonline.com https://server.arcgisonline.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'");
 
-/* ── Session durcie ────────────────────────────────────────────── */
-if (session_status() === PHP_SESSION_NONE) {
+/* Version du schéma de la base. À INCRÉMENTER à chaque modification du schéma
+ * (tables, colonnes, données initiales) : installer() n'est relancée que si elle change. */
+const SCHEMA_VERSION = 1;
+
+/* ── Session durcie (pas de session pour les visiteurs du portail public) ── */
+if (!defined('PORTAIL_PUBLIC') && session_status() === PHP_SESSION_NONE) {
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => $https, 'path' => APP_BASE . '/']);
     ini_set('session.use_strict_mode', '1');
     if ($https) header('Strict-Transport-Security: max-age=31536000');
     session_name('MIPRJSESS');
     session_start();
+}
+
+/* Nom de la base : variable d'environnement MI_DB_NAME (tests), sinon config.php */
+function db_nom(): string
+{
+    $env = getenv('MI_DB_NAME');
+    return ($env !== false && preg_match('/^[A-Za-z0-9_]{1,64}$/', $env)) ? $env : DB_NAME;
+}
+
+/* La base est-elle déjà installée dans la version courante du schéma ? */
+function schema_a_jour(PDO $pdo): bool
+{
+    try {
+        $st = $pdo->query("SELECT valeur FROM parametres WHERE cle='schema_version'");
+        return (string)$st->fetchColumn() === (string)SCHEMA_VERSION;
+    } catch (PDOException $e) {
+        return false;   // table absente : base neuve
+    }
 }
 
 /* ── Connexion PDO (crée la base si absente) ───────────────────── */
@@ -35,18 +57,24 @@ function db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES   => false,
     ];
+    $nom = db_nom();
+    $dsn = sprintf('mysql:host=%s;port=%d;charset=utf8mb4', DB_HOST, DB_PORT);
     try {
-        $dsn = sprintf('mysql:host=%s;port=%d;charset=utf8mb4', DB_HOST, DB_PORT);
-        $root = new PDO($dsn, DB_USER, DB_PASS, $opt);
-        $root->exec("CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-        $pdo = new PDO($dsn . ';dbname=' . DB_NAME, DB_USER, DB_PASS, $opt);
+        try {
+            $pdo = new PDO($dsn . ';dbname=' . $nom, DB_USER, DB_PASS, $opt);
+        } catch (PDOException $e) {
+            if ((int)($e->errorInfo[1] ?? 0) !== 1049) throw $e;   // 1049 = base inconnue : on la crée
+            (new PDO($dsn, DB_USER, DB_PASS, $opt))
+                ->exec("CREATE DATABASE IF NOT EXISTS `$nom` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $pdo = new PDO($dsn . ';dbname=' . $nom, DB_USER, DB_PASS, $opt);
+        }
     } catch (PDOException $e) {
         http_response_code(500);
         exit('<h2 style="font-family:sans-serif">Connexion à la base impossible.</h2>'
            . '<p style="font-family:sans-serif">Vérifiez que MySQL/MariaDB est démarré dans WampServer. Détail : '
            . htmlspecialchars($e->getMessage(), ENT_QUOTES) . '</p>');
     }
-    installer($pdo);
+    if (!schema_a_jour($pdo)) installer($pdo);
     return $pdo;
 }
 
@@ -216,6 +244,10 @@ function installer(PDO $pdo): void
     }
 
     contenus_installer($pdo);
+
+    // Schéma à jour : les prochaines requêtes n'appelleront plus installer()
+    $pdo->prepare("INSERT INTO parametres (cle,valeur) VALUES ('schema_version',?) ON DUPLICATE KEY UPDATE valeur=VALUES(valeur)")
+        ->execute([(string)SCHEMA_VERSION]);
 }
 
 /* Tous les paramètres du site sous forme de tableau clé => valeur */
