@@ -62,3 +62,7 @@ t_http('POST', 'login.php', ['csrf' => t_csrf('login.php'), 'username' => 'awa.d
 t_egal(403, t_http('GET', 'comptes.php')['code'], 'lecteur refusé');
 t_absent('href="/mi-projets/comptes.php"', t_http('GET', 'index.php')['corps'], 'pas d’entrée Comptes pour un lecteur');
 $db->exec("DELETE FROM utilisateurs WHERE username IN ('awa.diop','admin2')");
+// Relecture : les pages du back-office (dont celle qui affiche un mot de passe provisoire) ne sont jamais gardées en cache
+t_http('GET', 'logout.php');
+t_connexion_admin();
+foreach (['comptes.php', 'index.php'] as $p) t_vrai((bool)preg_match('/^Cache-Control:.*no-store/mi', t_http('GET', $p)['entetes']), "pas de cache : $p");
