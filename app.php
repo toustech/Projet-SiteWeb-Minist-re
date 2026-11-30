@@ -353,6 +353,7 @@ function bo_page_courante(): string {
         'projet_form.php'  => 'index.php',
         'reseau_form.php'  => 'reseau.php',
         'message.php'      => 'messages.php',
+        'compte_edit.php'  => 'comptes.php',
         'contenus.php', 'contenu_form.php' => 'contenus.php?type=' . $type,
         default            => $p,
     };

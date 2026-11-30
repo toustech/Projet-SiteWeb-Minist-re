@@ -44,11 +44,14 @@ $title = $title ?? 'Suivi des projets';
     <?php if ($_editeur): ?>
       <a class="bo-lien<?= $_courant === 'messages.php' ? ' actif' : '' ?>" href="<?= APP_BASE ?>/messages.php"<?= $_courant === 'messages.php' ? ' aria-current="page"' : '' ?>>Messages<?= $_nbNouv > 0 ? ' (' . $_nbNouv . ')' : '' ?></a>
     <?php endif; ?>
-    <div class="bo-groupe bo-utilisateur droite<?= in_array($_courant, ['compte.php', 'parametres.php'], true) ? ' actif' : '' ?>">
+    <div class="bo-groupe bo-utilisateur droite<?= in_array($_courant, ['compte.php', 'parametres.php', 'comptes.php'], true) ? ' actif' : '' ?>">
       <button class="bo-titre" type="button" aria-expanded="false" aria-controls="bo-sm-compte"><span><?= e($u['nom']) ?></span></button>
       <div class="bo-sous-menu" id="bo-sm-compte">
         <span class="bo-role"><?= e(ucfirst($_role)) ?></span>
         <a class="bo-sous-lien" href="<?= APP_BASE ?>/compte.php"<?= $_courant === 'compte.php' ? ' aria-current="page"' : '' ?>>Mon compte</a>
+        <?php if ($_role === 'admin'): ?>
+          <a class="bo-sous-lien" href="<?= APP_BASE ?>/comptes.php"<?= $_courant === 'comptes.php' ? ' aria-current="page"' : '' ?>>Comptes</a>
+        <?php endif; ?>
         <?php if ($_editeur): ?>
           <a class="bo-sous-lien" href="<?= APP_BASE ?>/parametres.php"<?= $_courant === 'parametres.php' ? ' aria-current="page"' : '' ?>>Paramètres du site</a>
         <?php endif; ?>
