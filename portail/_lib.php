@@ -70,17 +70,7 @@ function p_coord(mixed $lat, mixed $lng): ?array {
 function p_donnees_carte(array $projets): array {
     $out = [];
     foreach ($projets as $p) {
-        $trace = null;
-        $brut = json_decode((string)($p['trace'] ?? ''), true);
-        if (is_array($brut)) {
-            $pts = [];
-            foreach ($brut as $c) {
-                $pt = is_array($c) ? p_coord($c[0] ?? null, $c[1] ?? null) : null;
-                if (!$pt) { $pts = []; break; }
-                $pts[] = $pt;
-            }
-            if (count($pts) >= 2) $trace = $pts;
-        }
+        $trace = p_trace($p['trace'] ?? null);
         $point = p_coord($p['latitude'] ?? null, $p['longitude'] ?? null);
         if (!$trace && !$point) continue;
         $out[] = [
@@ -97,11 +87,52 @@ function p_donnees_carte(array $projets): array {
     return $out;
 }
 
-/** Bloc carte : conteneur + données JSON (lues par portail.js). */
-function p_carte(array $projets, string $id, int $hauteur = 420): string {
-    $json = json_encode(p_donnees_carte($projets), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
-    return '<div class="carte" data-carte="' . e($id) . '" style="height:' . $hauteur . 'px" role="region" aria-label="Carte des projets"></div>'
+/** Bloc carte à partir de données déjà préparées (projets, axes…). */
+function p_carte_donnees(array $donnees, string $id, int $hauteur = 420, string $libelle = 'Carte des projets'): string {
+    $json = json_encode(array_values($donnees), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+    return '<div class="carte" data-carte="' . e($id) . '" style="height:' . $hauteur . 'px" role="region" aria-label="' . e($libelle) . '"></div>'
          . '<script type="application/json" id="' . e($id) . '">' . $json . '</script>';
+}
+
+/** Bloc carte des projets : conteneur + données JSON (lues par portail.js). */
+function p_carte(array $projets, string $id, int $hauteur = 420): string {
+    return p_carte_donnees(p_donnees_carte($projets), $id, $hauteur);
+}
+
+/** Tracé JSON → liste de couples [lat,lng] valides (≥ 2), sinon null. */
+function p_trace(?string $json): ?array {
+    $brut = json_decode((string)$json, true);
+    if (!is_array($brut)) return null;
+    $pts = [];
+    foreach ($brut as $c) {
+        $pt = is_array($c) ? p_coord($c[0] ?? null, $c[1] ?? null) : null;
+        if (!$pt) return null;
+        $pts[] = $pt;
+    }
+    return count($pts) >= 2 ? $pts : null;
+}
+
+/** Données des axes du réseau pour la carte : colorés par état ; axe sans tracé valide omis. */
+function p_donnees_reseau(array $axes): array {
+    $out = [];
+    foreach ($axes as $a) {
+        $trace = p_trace($a['trace'] ?? null);
+        if (!$trace) continue;
+        $etat = ETATS_RESEAU[$a['etat']] ?? (string)$a['etat'];
+        $out[] = [
+            'id'             => (int)$a['id'],
+            'intitule'       => trim(($a['numero'] ? $a['numero'] . ' — ' : '') . $a['nom']),
+            'statut'         => '',
+            'statut_libelle' => $etat,
+            'avancement'     => null,
+            'url'            => '#axe-' . (int)$a['id'],
+            'trace'          => $trace,
+            'point'          => null,
+            'couleur'        => ETATS_COULEUR[$a['etat']] ?? '#5C6B61',
+            'bulle'          => $etat . (trim((string)$a['commentaire']) !== '' ? ' — ' . trim((string)$a['commentaire']) : ''),
+        ];
+    }
+    return $out;
 }
 
 /** Légende des statuts. */

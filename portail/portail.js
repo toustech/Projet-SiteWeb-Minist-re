@@ -45,9 +45,11 @@
 
     var limites = [];
     projets.forEach(function (p) {
-      var couleur = COULEURS[p.statut] || '#5C6B61';
-      var bulle = '<b>' + echapper(p.intitule) + '</b>' + echapper(p.statut_libelle) + ' · ' + p.avancement + ' %' +
-                  '<br><a href="' + echapper(p.url) + '">Voir la fiche →</a>';
+      // `couleur` et `bulle` facultatives (ex. axes du réseau colorés par état)
+      var couleur = p.couleur || COULEURS[p.statut] || '#5C6B61';
+      var bulle = '<b>' + echapper(p.intitule) + '</b>' +
+                  (p.bulle ? echapper(p.bulle) : echapper(p.statut_libelle) + ' · ' + p.avancement + ' %');
+      if (p.url && p.url.charAt(0) !== '#') bulle += '<br><a href="' + echapper(p.url) + '">Voir la fiche →</a>';
       var forme;
       if (p.trace) {
         forme = L.polyline(p.trace, { color: couleur, weight: 5, opacity: .9 });

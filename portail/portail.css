@@ -199,3 +199,13 @@ main:focus{outline:none}
   .barre-gouv .conteneur{justify-content:center;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ── Étape 2 : réseau routier ── */
+.chiffres-plats{margin-top:0}
+.liste-axes{display:grid;gap:14px}
+.axe{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);padding:16px 18px;box-shadow:var(--ombre)}
+.axe-tete{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.axe-tete h3{margin:0;flex:1;min-width:180px}
+.axe-numero{font-weight:800;background:var(--encre);color:#fff;border-radius:7px;padding:2px 9px;font-size:.85rem}
+.axe p{margin:4px 0 0}
+.chiffre[style*="--couleur"] b{color:var(--couleur)}
