@@ -244,3 +244,21 @@ main:focus{outline:none}
 .vf-carte{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:18px 20px}
 .vf-tete{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .vf-affirmation{font-weight:700;font-size:1.05rem}
+
+/* ── Étape 2 : contact ── */
+.formulaire label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+.formulaire input:not([type=checkbox]),.formulaire select,.formulaire textarea{width:100%;padding:11px 12px;border:1px solid var(--trait);border-radius:10px;font:inherit;background:#fff}
+.formulaire [aria-invalid="true"]{border-color:var(--brique);outline-color:var(--brique)}
+.formulaire .case{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:18px}
+.formulaire .case input{margin-top:4px;width:auto}
+.formulaire .bouton{margin-top:8px}
+.grille-champs{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.champ-erreur{color:var(--brique);font-size:.85rem;font-weight:600;margin:5px 0 0}
+.alerte-formulaire{background:var(--brique-l);color:#7E2A27;border-radius:10px;padding:10px 14px;font-weight:600}
+.champ-piege{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.confirmation h2{color:var(--vert)}
+.coordonnees{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
+.coordonnees dt{color:var(--gris)}.coordonnees dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.liste-dri{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:.9rem}
+.liste-dri li{display:flex;flex-direction:column;border-top:1px solid var(--trait);padding-top:8px}
+@media (max-width:600px){.grille-champs{grid-template-columns:1fr}}

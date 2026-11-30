@@ -142,6 +142,22 @@ function p_legende(): string {
     return $h . '</div>';
 }
 
+/** Jeton anti-robots des formulaires publics : "horodatage.hmac". */
+function p_jeton(?int $maintenant = null): string {
+    $t = (string)($maintenant ?? time());
+    return $t . '.' . hash_hmac('sha256', $t, secret_formulaires());
+}
+
+/** null si le jeton est valide, sinon 'invalide' | 'trop_rapide' (< 3 s) | 'expire' (> 2 h). */
+function p_jeton_erreur(string $jeton, ?int $maintenant = null): ?string {
+    if (!preg_match('/^(\d{1,12})\.([a-f0-9]{64})$/', $jeton, $m)) return 'invalide';
+    if (!hash_equals(hash_hmac('sha256', $m[1], secret_formulaires()), $m[2])) return 'invalide';
+    $age = ($maintenant ?? time()) - (int)$m[1];
+    if ($age < 3) return 'trop_rapide';
+    if ($age > 7200) return 'expire';
+    return null;
+}
+
 /** Nombre de projets par région : ['Dakar' => 1, …]. */
 function p_regions_projets(): array {
     return db()->query("SELECT region, COUNT(*) FROM projets GROUP BY region")->fetchAll(PDO::FETCH_KEY_PAIR);
