@@ -185,7 +185,12 @@ main:focus{outline:none}
 }
 @media (max-width:600px){
   body{font-size:15px}
-  .marque b{font-size:.98rem}.marque img{width:44px;height:44px}
+  .entete-in{gap:12px}
+  .marque{gap:10px;min-width:0;flex:1}
+  .marque b{font-size:.9rem}.marque small{font-size:.72rem}.marque img{width:44px;height:44px}
+  .menu-bouton{padding:11px 12px}
+  .menu-bouton .menu-texte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .barre-gouv a{display:none}
   .grille-3,.pied-grille,.filtres{grid-template-columns:1fr}
   .heros-in{padding:56px 0 90px}
   .carte{height:320px}

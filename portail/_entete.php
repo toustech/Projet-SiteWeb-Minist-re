@@ -46,7 +46,7 @@ $p_alertes  = p_alertes();
       <span><b>Ministère des Infrastructures</b><small>République du Sénégal</small></span>
     </a>
     <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu-principal">
-      <span class="menu-icone" aria-hidden="true"></span> Menu
+      <span class="menu-icone" aria-hidden="true"></span> <span class="menu-texte">Menu</span>
     </button>
     <nav id="menu-principal" class="menu" aria-label="Menu principal">
       <?php foreach ($p_menu as $cle => [$libelle, $page]): ?>
