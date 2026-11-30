@@ -44,6 +44,7 @@ function ressources(): array {
                 ['titre', 'Titre', 'text', true, null],
                 ['type_doc', 'Type', 'select', true, ['Communiqué','Loi','Décret','Arrêté','Rapport','Guide',"Appel d'offres"]],
                 ['annee', 'Année', 'number', false, null],
+                ['date_limite', 'Date limite de soumission (appels d’offres)', 'date', false, null],
                 ['url', 'Fichier (PDF / communiqué)', 'fichier', false, null],
                 ['mots_cles', 'Mots-clés', 'text', false, null],
                 ['description', 'Description', 'textarea', false, null],

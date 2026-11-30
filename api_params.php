@@ -15,5 +15,5 @@ header('Cache-Control: public, max-age=120');
 echo json_encode([
     'source'    => 'Ministère des Infrastructures du Sénégal — DSSI',
     'genere_le' => date('c'),
-    'params'    => params_all(),
+    'params'    => array_diff_key(params_all(), array_flip(PARAMETRES_INTERNES)),   // jamais le secret ni la version
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);

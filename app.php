@@ -17,7 +17,7 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:
 
 /* Version du schéma de la base. À INCRÉMENTER à chaque modification du schéma
  * (tables, colonnes, données initiales) : installer() n'est relancée que si elle change. */
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 /* ── Session durcie (pas de session pour les visiteurs du portail public) ── */
 if (!defined('PORTAIL_PUBLIC') && session_status() === PHP_SESSION_NONE) {
@@ -253,6 +253,25 @@ function installer(PDO $pdo): void
 
     contenus_installer($pdo);
 
+    // ── Messages reçus via le formulaire de contact du portail (étape 2) ──
+    $pdo->exec("CREATE TABLE IF NOT EXISTS messages (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        reference VARCHAR(24) NULL UNIQUE,
+        nom VARCHAR(120) NOT NULL,
+        email VARCHAR(190) NOT NULL,
+        telephone VARCHAR(30) NULL,
+        objet VARCHAR(60) NOT NULL,
+        region VARCHAR(60) NULL,
+        message TEXT NOT NULL,
+        ip VARCHAR(45) NOT NULL,
+        statut ENUM('nouveau','en_cours','traite') NOT NULL DEFAULT 'nouveau',
+        note_interne TEXT NULL,
+        traite_par VARCHAR(120) NULL,
+        cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        maj_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        KEY k_ip_date (ip, cree_le), KEY k_statut (statut)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
     // Schéma à jour : les prochaines requêtes n'appelleront plus installer()
     $pdo->prepare("INSERT INTO parametres (cle,valeur) VALUES ('schema_version',?) ON DUPLICATE KEY UPDATE valeur=VALUES(valeur)")
         ->execute([schema_signature()]);
@@ -265,6 +284,26 @@ function params_all(): array {
         return $rows ?: [];
     } catch (Throwable $e) { return []; }
 }
+
+/* Clés internes de `parametres`, jamais exposées publiquement */
+const PARAMETRES_INTERNES = ['secret_formulaires', 'schema_version'];
+
+/* Secret de signature des formulaires publics (généré une fois, stocké en base) */
+function secret_formulaires(): string {
+    static $s = null;
+    if ($s !== null) return $s;
+    $pdo = db();
+    $v = (string)$pdo->query("SELECT valeur FROM parametres WHERE cle='secret_formulaires'")->fetchColumn();
+    if (!preg_match('/^[a-f0-9]{64}$/', $v)) {
+        $pdo->prepare("INSERT IGNORE INTO parametres (cle,valeur) VALUES ('secret_formulaires',?)")->execute([bin2hex(random_bytes(32))]);
+        $v = (string)$pdo->query("SELECT valeur FROM parametres WHERE cle='secret_formulaires'")->fetchColumn();
+    }
+    return $s = $v;
+}
+
+/* Formulaire de contact du portail */
+const MESSAGES_OBJETS  = ['Question générale', 'Signalement sur un chantier', "Demande d'accès à l'information", 'Réclamation', 'Autre'];
+const MESSAGES_STATUTS = ['nouveau' => 'Nouveau', 'en_cours' => 'En cours', 'traite' => 'Traité'];
 
 /* ── Helpers ───────────────────────────────────────────────────── */
 function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
