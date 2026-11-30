@@ -6,20 +6,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
 a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
-.top{background:var(--ink);color:#DfE8E0;font-size:.82rem}
-.top .in{max-width:1180px;margin:auto;padding:8px 22px;display:flex;align-items:center;gap:12px}
-.top .tag{margin-left:auto;background:var(--laterite);color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:.72rem}
-header.app{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-header.app .in{max-width:1180px;margin:auto;padding:12px 22px;display:flex;align-items:center;gap:16px}
-.logo{display:flex;align-items:center;gap:11px;color:var(--ink)}
-.logo .e{width:42px;height:42px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
-.logo .e img{width:100%;height:100%;object-fit:contain;padding:2px}
-.logo b{font-size:1rem;line-height:1.1;display:block}.logo span{font-size:.73rem;color:var(--muted)}
-nav.app{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
-nav.app a{color:#2C3A32;font-weight:600;font-size:.9rem;padding:8px 13px;border-radius:8px}
-nav.app a:hover,nav.app a.on{background:var(--green-wash);color:var(--green);text-decoration:none}
-.who{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--muted)}
-.who b{color:var(--ink)}
 .wrap{max-width:1180px;margin:26px auto;padding:0 22px}
 .btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;padding:10px 17px;border-radius:9px;border:1px solid transparent;cursor:pointer;text-decoration:none}
 .btn-pri{background:var(--green);color:#fff}.btn-pri:hover{background:var(--green-d);text-decoration:none}
@@ -50,7 +36,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--green);border-co
 .filters .f{flex:1;min-width:140px}
 h1{font-size:1.5rem;margin:0}
 .muted{color:var(--muted)}
-@media(max-width:800px){.grid2,.grid3,.kpis{grid-template-columns:1fr}nav.app{display:none}table.grid{font-size:.84rem}}
+@media(max-width:800px){.grid2,.grid3,.kpis{grid-template-columns:1fr}table.grid{font-size:.84rem}}
 
 /* ── En-tête ── */
 .bo-bande{display:flex;height:4px}.bo-bande i{flex:1}
@@ -76,9 +62,9 @@ h1{font-size:1.5rem;margin:0}
 .bo-sous-menu::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
 .bo-groupe:hover>.bo-sous-menu,.bo-titre[aria-expanded="true"]+.bo-sous-menu{display:block}
 .bo-groupe.droite .bo-sous-menu{left:auto;right:0}
+.bo-groupe.ferme-survol:hover>.bo-sous-menu{display:none}
 .bo-sous-lien{display:block;padding:8px 12px;border-radius:8px;color:var(--ink);font-weight:600;font-size:.9rem;text-decoration:none}
 .bo-sous-lien:hover,.bo-sous-lien[aria-current="page"]{background:var(--green-wash);color:var(--green);text-decoration:none}
-.bo-badge{background:var(--laterite);color:#fff;border-radius:999px;font-size:.72rem;font-weight:800;padding:1px 7px}
 .bo-utilisateur .bo-titre{max-width:220px}
 .bo-utilisateur .bo-titre span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bo-sous-menu .bo-role{display:block;color:var(--muted);font-size:.78rem;padding:4px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}

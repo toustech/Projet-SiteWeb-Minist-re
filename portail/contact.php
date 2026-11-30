@@ -11,6 +11,7 @@ $mailContact = p_param('contact_email', 'contact@infrastructures.gouv.sn');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($v as $k => $_) $v[$k] = $champ($k);
+    $v['message'] = str_replace("\r\n", "\n", $v['message']);   // un retour à la ligne = 1 caractère, comme dans le navigateur
 
     // 1. Champ piège rempli : un robot → faux succès, rien n'est enregistré
     // (nom sans signification pour que l'autoremplissage des navigateurs ne le remplisse jamais)
@@ -21,9 +22,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
 
     // 2. Jeton signé et horodaté
-    if (p_jeton_erreur($champ('jeton')) !== null) {
+    $erreurJeton = p_jeton_erreur($champ('jeton'));
+    if ($erreurJeton !== null) {
         http_response_code(422);
-        $alerte = "Le formulaire a expiré ou n'est pas valide, merci de réessayer.";
+        $alerte = $erreurJeton === 'trop_rapide'
+            ? "Merci de patienter quelques secondes avant d'envoyer le formulaire, puis réessayez."
+            : "Le formulaire a expiré ou n'est pas valide, merci de réessayer.";
     } else {
         // 3. Limite d'envois par adresse IP sur 24 h
         $st = db()->prepare("SELECT COUNT(*) FROM messages WHERE ip = ? AND cree_le > NOW() - INTERVAL 24 HOUR");

@@ -19,12 +19,14 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:
  * (tables, colonnes, données initiales) : installer() n'est relancée que si elle change. */
 const SCHEMA_VERSION = 3;
 
+/* HTTPS : imposé au navigateur pour toutes les pages (portail compris) */
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
+if ($https) header('Strict-Transport-Security: max-age=31536000');
+
 /* ── Session durcie (pas de session pour les visiteurs du portail public) ── */
 if (!defined('PORTAIL_PUBLIC') && session_status() === PHP_SESSION_NONE) {
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => $https, 'path' => APP_BASE . '/']);
     ini_set('session.use_strict_mode', '1');
-    if ($https) header('Strict-Transport-Security: max-age=31536000');
     session_name('MIPRJSESS');
     session_start();
 }
@@ -296,7 +298,7 @@ function secret_formulaires(): string {
     $pdo = db();
     $v = (string)$pdo->query("SELECT valeur FROM parametres WHERE cle='secret_formulaires'")->fetchColumn();
     if (!preg_match('/^[a-f0-9]{64}$/', $v)) {
-        $pdo->prepare("INSERT IGNORE INTO parametres (cle,valeur) VALUES ('secret_formulaires',?)")->execute([bin2hex(random_bytes(32))]);
+        $pdo->prepare("INSERT INTO parametres (cle,valeur) VALUES ('secret_formulaires',?) ON DUPLICATE KEY UPDATE valeur=VALUES(valeur)")->execute([bin2hex(random_bytes(32))]);
         $v = (string)$pdo->query("SELECT valeur FROM parametres WHERE cle='secret_formulaires'")->fetchColumn();
     }
     return $s = $v;
@@ -363,8 +365,11 @@ function bo_page_courante(): string {
 function date_fr(?string $valeur, bool $heure = false): string {
     $v = trim((string)$valeur);
     if ($v === '' || str_starts_with($v, '0000-00-00')) return '';
-    $d = date_create($v);
-    if (!$d || !preg_match('/^\d{4}-\d{2}-\d{2}/', $v)) return '';
+    // Format strict (Y-m-d ou Y-m-d H:i[:s]) : une date impossible (31/02) donne '' au lieu d'être « corrigée »
+    if (!preg_match('/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?$/', $v, $m)) return '';
+    $d = DateTime::createFromFormat('!Y-m-d' . (isset($m[2]) ? ' H:i' : ''), $m[1] . (isset($m[2]) ? ' ' . $m[2] : ''));
+    $e = DateTime::getLastErrors();
+    if (!$d || ($e && ($e['warning_count'] || $e['error_count']))) return '';
     return $d->format($heure ? 'd/m/Y H:i' : 'd/m/Y');
 }
 
@@ -496,6 +501,7 @@ function require_login(): void {
     if (!$frais || !(int)$frais['actif']) {
         $_SESSION = [];
         session_regenerate_id(true);
+        flash('err', 'Votre compte a été désactivé. Contactez l’administrateur du back-office.');
         header('Location: ' . APP_BASE . '/login.php'); exit;
     }
     $_SESSION['user']['nom']  = $frais['nom'];

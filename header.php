@@ -10,6 +10,7 @@ $title = $title ?? 'Suivi des projets';
 <title><?= e($title) ?> — Back-office MI</title>
 <link rel="icon" type="image/png" href="<?= APP_BASE ?>/assets/logo-mi.png">
 <link rel="stylesheet" href="<?= APP_BASE ?>/assets/backoffice.css">
+<script>document.documentElement.classList.add('js')</script>
 <script src="<?= APP_BASE ?>/assets/backoffice.js" defer></script>
 </head>
 <body>

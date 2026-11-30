@@ -24,6 +24,7 @@ $p_alertes  = p_alertes();
 <link rel="icon" type="image/png" href="<?= APP_BASE ?>/assets/logo-mi.png">
 <?php if ($carte): ?><link rel="stylesheet" href="<?= APP_BASE ?>/assets/leaflet/leaflet.css"><?php endif; ?>
 <link rel="stylesheet" href="<?= APP_BASE ?>/portail/portail.css">
+<script>document.documentElement.classList.add('js')</script>
 <script src="<?= APP_BASE ?>/portail/portail.js" defer></script>
 <?php if ($carte): ?><script src="<?= APP_BASE ?>/assets/leaflet/leaflet.js" defer></script><?php endif; ?>
 </head>

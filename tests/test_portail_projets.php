@@ -34,7 +34,7 @@ t_contient('href="/mi-projets/portail/projets.php"', $v['corps'], 'lien Réiniti
 $x = t_http('GET', 'portail/projets.php?secteur=%3Cscript%3E&region=Mars');
 t_egal(200, $x['code'], 'filtre invalide toléré');
 t_contient('18 projets', $x['corps'], 'filtre invalide ignoré');
-t_absent('<script>', $x['corps'], 'valeur de filtre jamais réinjectée');
+t_absent('<script>', str_replace("<script>document.documentElement.classList.add('js')</script>", '', $x['corps']), 'valeur de filtre jamais réinjectée');
 
 // Fiche projet complète
 $id = (int)$db->query("SELECT id FROM projets WHERE intitule LIKE 'Autoroute Mbour%'")->fetchColumn();

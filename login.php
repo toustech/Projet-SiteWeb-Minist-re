@@ -52,6 +52,7 @@ $title = 'Connexion';
   <h1>Suivi des projets</h1>
   <p class="s">Back-office — Ministère des Infrastructures</p>
   <?php if ($err): ?><div class="err"><?= e($err) ?></div><?php endif; ?>
+  <?php foreach ($_SESSION['flash'] ?? [] as [$type, $msg]): ?><div class="err"><?= e($msg) ?></div><?php endforeach; unset($_SESSION['flash']); ?>
   <?= csrf_field() ?>
   <label for="u">Identifiant</label>
   <input id="u" name="username" autocomplete="username" required autofocus>

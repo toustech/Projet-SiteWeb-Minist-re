@@ -23,7 +23,11 @@
       titres.forEach(function (t) { if (t !== sauf) t.setAttribute('aria-expanded', 'false'); });
     }
     function etatSelonEcran() {
-      titres.forEach(function (t) { t.setAttribute('aria-expanded', mobile.matches ? 'true' : 'false'); });
+      titres.forEach(function (t) {
+        t.setAttribute('aria-expanded', mobile.matches ? 'true' : 'false');
+        // Sur téléphone les titres ne font rien (sous-menus toujours affichés) : on le signale
+        if (mobile.matches) t.setAttribute('aria-disabled', 'true'); else t.removeAttribute('aria-disabled');
+      });
     }
     etatSelonEcran();
     if (mobile.addEventListener) mobile.addEventListener('change', etatSelonEcran);
@@ -43,6 +47,11 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      // Échap ferme aussi un sous-menu ouvert au survol de la souris (jusqu'à ce qu'elle sorte)
+      Array.prototype.forEach.call(document.querySelectorAll('.bo-groupe:hover'), function (g) {
+        g.classList.add('ferme-survol');
+        g.addEventListener('mouseleave', function sortie() { g.classList.remove('ferme-survol'); g.removeEventListener('mouseleave', sortie); });
+      });
       var ouvert = titres.filter(function (t) { return t.getAttribute('aria-expanded') === 'true'; })[0];
       if (ouvert && !mobile.matches) { ouvert.setAttribute('aria-expanded', 'false'); ouvert.focus(); }
       else if (menu && menu.classList.contains('ouvert')) { bouton.setAttribute('aria-expanded', 'false'); menu.classList.remove('ouvert'); bouton.focus(); }
