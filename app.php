@@ -308,6 +308,41 @@ const MESSAGES_STATUTS = ['nouveau' => 'Nouveau', 'en_cours' => 'En cours', 'tra
 /* ── Helpers ───────────────────────────────────────────────────── */
 function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
+/* Menu du back-office : rubrique => [libellé, [[adresse, libellé, rôles autorisés], …]] */
+const BO_TOUS = ['admin', 'gestionnaire', 'lecteur'];
+const BO_EDITEURS = ['admin', 'gestionnaire'];
+const BO_MENU = [
+    'projets'   => ['Projets', [
+        ['index.php', 'Fiches projets', BO_TOUS],
+        ['reseau.php', 'Réseau routier', BO_EDITEURS],
+    ]],
+    'contenus'  => ['Contenus', [
+        ['contenus.php?type=actualites', 'Actualités', BO_TOUS],
+        ['contenus.php?type=alertes', 'Alertes trafic', BO_TOUS],
+        ['contenus.php?type=verifications', 'Vrai ou faux', BO_TOUS],
+        ['contenus.php?type=documents', 'Documents', BO_TOUS],
+        ['contenus.php?type=demarches', 'Démarches', BO_TOUS],
+    ]],
+    'ministere' => ['Ministère', [
+        ['contenus.php?type=regions', 'Régions', BO_TOUS],
+        ['contenus.php?type=structures', 'Organigramme', BO_TOUS],
+        ['contenus.php?type=programmes', 'Budget', BO_TOUS],
+    ]],
+];
+
+/* Adresse du menu correspondant à la page courante (pages de formulaire rattachées à leur liste) */
+function bo_page_courante(): string {
+    $p = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    $type = is_string($_GET['type'] ?? null) ? $_GET['type'] : (is_string($_POST['type'] ?? null) ? $_POST['type'] : '');
+    return match ($p) {
+        'projet_form.php'  => 'index.php',
+        'reseau_form.php'  => 'reseau.php',
+        'message.php'      => 'messages.php',
+        'contenus.php', 'contenu_form.php' => 'contenus.php?type=' . $type,
+        default            => $p,
+    };
+}
+
 /* Date affichée en jj/mm/aaaa (et hh:mm si $heure) ; '' si vide ou invalide */
 function date_fr(?string $valeur, bool $heure = false): string {
     $v = trim((string)$valeur);

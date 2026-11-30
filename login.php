@@ -43,24 +43,11 @@ $title = 'Connexion';
 ?><!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Connexion — Suivi des projets</title>
 <link rel="icon" type="image/png" href="<?= APP_BASE ?>/assets/logo-mi.png">
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 90% at 80% -10%,#E7F1EA,transparent 60%),#F6F7F4;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#0E1A14}
-.box{width:min(400px,92vw);background:#fff;border:1px solid #DCE2D7;border-radius:16px;box-shadow:0 20px 50px -24px rgba(14,26,20,.3);padding:34px 30px}
-.e{width:64px;height:64px;border-radius:13px;background:#fff;border:1px solid #DCE2D7;display:grid;place-items:center;margin-bottom:16px;overflow:hidden}
-.e img{width:100%;height:100%;object-fit:contain;padding:3px}
-h1{font-size:1.3rem;margin:0 0 4px}p.s{color:#5C6B61;margin:0 0 20px;font-size:.9rem}
-label{display:block;font-weight:600;font-size:.86rem;margin:14px 0 6px}
-input{width:100%;padding:11px 13px;border:1px solid #DCE2D7;border-radius:9px;font:inherit}
-input:focus{outline:2px solid #0B6B3A;border-color:#0B6B3A}
-button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:9px;background:#0B6B3A;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}
-button:hover{background:#064F2A}
-.err{background:#FBE9E8;color:#9A3B38;padding:10px 13px;border-radius:9px;font-size:.88rem;margin-bottom:6px;font-weight:600}
-.band{height:4px;display:flex;border-radius:4px;overflow:hidden;margin-bottom:22px}
-.band i{flex:1}.band i:nth-child(1){background:#00853F}.band i:nth-child(2){background:#FDEF42}.band i:nth-child(3){background:#E31B23}
-</style></head><body>
+<link rel="stylesheet" href="<?= APP_BASE ?>/assets/backoffice.css">
+</head><body class="connexion">
 <form class="box" method="post">
-  <div class="band"><i></i><i></i><i></i></div>
-  <div class="e"><img src="<?= APP_BASE ?>/assets/logo-mi.png" alt="Logo Ministère des Infrastructures"></div>
+  <div class="bo-bande" aria-hidden="true"><i></i><i></i><i></i></div>
+  <img class="logo-c" src="<?= APP_BASE ?>/assets/logo-mi.png" alt="Ministère des Infrastructures" width="64" height="64">
   <h1>Suivi des projets</h1>
   <p class="s">Back-office — Ministère des Infrastructures</p>
   <?php if ($err): ?><div class="err"><?= e($err) ?></div><?php endif; ?>

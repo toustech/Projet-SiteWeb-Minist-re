@@ -24,7 +24,7 @@ function _aff($type, $champs, $col, $val) {
 ?>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px">
   <h1><?= e($r['label']) ?></h1>
-  <a class="btn btn-pri" href="<?= APP_BASE ?>/contenu_form.php?type=<?= e($type) ?>"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Ajouter : <?= e($r['singulier']) ?></a>
+  <?php if (in_array(utilisateur()['role'], BO_EDITEURS, true)): ?><a class="btn btn-pri" href="<?= APP_BASE ?>/contenu_form.php?type=<?= e($type) ?>"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Ajouter : <?= e($r['singulier']) ?></a><?php endif; ?>
 </div>
 
 <div class="card" style="overflow-x:auto">
@@ -35,7 +35,7 @@ function _aff($type, $champs, $col, $val) {
     </tr></thead>
     <tbody>
     <?php if (!$rows): ?>
-      <tr><td colspan="<?= count($r['liste'])+1 ?>" style="text-align:center;padding:36px;color:var(--muted)">Aucun contenu. <a href="<?= APP_BASE ?>/contenu_form.php?type=<?= e($type) ?>">Ajouter</a>.</td></tr>
+      <tr><td colspan="<?= count($r['liste'])+1 ?>" style="text-align:center;padding:36px;color:var(--muted)">Aucun contenu. <?php if (in_array(utilisateur()['role'], BO_EDITEURS, true)): ?><a href="<?= APP_BASE ?>/contenu_form.php?type=<?= e($type) ?>">Ajouter</a>.<?php endif; ?></td></tr>
     <?php else: foreach ($rows as $row): ?>
       <tr>
         <?php foreach ($r['liste'] as $i => $c): ?>
@@ -48,7 +48,7 @@ function _aff($type, $champs, $col, $val) {
           </td>
         <?php endforeach; ?>
         <td style="text-align:right;white-space:nowrap">
-          <a class="btn btn-o" style="padding:6px 11px" href="<?= APP_BASE ?>/contenu_form.php?type=<?= e($type) ?>&id=<?= (int)$row['id'] ?>">Modifier</a>
+          <?php if (in_array(utilisateur()['role'], BO_EDITEURS, true)): ?><a class="btn btn-o" style="padding:6px 11px" href="<?= APP_BASE ?>/contenu_form.php?type=<?= e($type) ?>&id=<?= (int)$row['id'] ?>">Modifier</a><?php endif; ?>
           <?php if (utilisateur()['role']==='admin'): ?>
           <?= bouton_suppr('contenu_supprime.php', ['type' => $type, 'id' => (int)$row['id']], 'Supprimer ce contenu ?') ?>
           <?php endif; ?>

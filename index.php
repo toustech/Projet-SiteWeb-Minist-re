@@ -28,7 +28,7 @@ require __DIR__ . '/header.php';
 ?>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px">
   <h1>Fiches projets</h1>
-  <a class="btn btn-pri" href="<?= APP_BASE ?>/projet_form.php"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Nouvelle fiche projet</a>
+  <?php if (in_array(utilisateur()['role'], BO_EDITEURS, true)): ?><a class="btn btn-pri" href="<?= APP_BASE ?>/projet_form.php"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Nouvelle fiche projet</a><?php endif; ?>
 </div>
 
 <div class="kpis">
@@ -54,10 +54,10 @@ require __DIR__ . '/header.php';
     <thead><tr><th>Intitulé</th><th>Secteur</th><th>Région</th><th>Avancement</th><th>Statut</th><th>Mise à jour</th><th></th></tr></thead>
     <tbody>
     <?php if (!$lignes): ?>
-      <tr><td colspan="7" style="text-align:center;padding:36px;color:var(--muted)">Aucun projet ne correspond. <a href="<?= APP_BASE ?>/projet_form.php">Créer une fiche</a>.</td></tr>
+      <tr><td colspan="7" style="text-align:center;padding:36px;color:var(--muted)">Aucun projet ne correspond. <?php if (in_array(utilisateur()['role'], BO_EDITEURS, true)): ?><a href="<?= APP_BASE ?>/projet_form.php">Créer une fiche</a>.<?php endif; ?></td></tr>
     <?php else: foreach ($lignes as $p): ?>
       <tr>
-        <td><a href="<?= APP_BASE ?>/projet_form.php?id=<?= (int)$p['id'] ?>" style="font-weight:700"><?= e($p['intitule']) ?></a>
+        <td><?php if (in_array(utilisateur()['role'], BO_EDITEURS, true)): ?><a href="<?= APP_BASE ?>/projet_form.php?id=<?= (int)$p['id'] ?>" style="font-weight:700"><?= e($p['intitule']) ?></a><?php else: ?><b><?= e($p['intitule']) ?></b><?php endif; ?>
           <?php if ($p['localisation']): ?><br><span class="muted" style="font-size:.8rem"><?= e($p['localisation']) ?></span><?php endif; ?></td>
         <td><?= e(SECTEURS[$p['secteur']] ?? $p['secteur']) ?></td>
         <td><?= e($p['region']) ?></td>
@@ -65,7 +65,7 @@ require __DIR__ . '/header.php';
         <td><span class="tag2 s-<?= e($p['statut']) ?>"><?= e(STATUTS[$p['statut']] ?? $p['statut']) ?></span></td>
         <td class="muted" style="font-size:.84rem"><?= e(date_fr($p['maj_le'])) ?></td>
         <td style="text-align:right;white-space:nowrap">
-          <a class="btn btn-o" style="padding:6px 11px" href="<?= APP_BASE ?>/projet_form.php?id=<?= (int)$p['id'] ?>">Modifier</a>
+          <?php if (in_array(utilisateur()['role'], BO_EDITEURS, true)): ?><a class="btn btn-o" style="padding:6px 11px" href="<?= APP_BASE ?>/projet_form.php?id=<?= (int)$p['id'] ?>">Modifier</a><?php endif; ?>
           <?php if (utilisateur()['role']==='admin'): ?>
           <?= bouton_suppr('projet_supprime.php', ['id' => (int)$p['id']], 'Supprimer définitivement cette fiche ?') ?>
           <?php endif; ?>
