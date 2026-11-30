@@ -111,6 +111,32 @@ function p_legende(): string {
     return $h . '</div>';
 }
 
+/** Pagination : page invalide/≤ 0 → 1 ; au-delà → dernière ; au moins 1 page. */
+function p_pagination(int $total, int $parPage, mixed $pageDemandee): array {
+    $pages = max(1, (int)ceil($total / max(1, $parPage)));
+    $page  = filter_var($pageDemandee, FILTER_VALIDATE_INT);
+    $page  = ($page === false || $page < 1) ? 1 : min($page, $pages);
+    return ['page' => $page, 'pages' => $pages, 'offset' => ($page - 1) * $parPage];
+}
+
+/** Liens de pagination (filtres conservés). */
+function p_liens_pagination(array $pg, string $page, array $params): string {
+    if ($pg['pages'] <= 1) return '';
+    $h = '<nav class="pagination" aria-label="Pagination">';
+    if ($pg['page'] > 1) $h .= '<a href="' . e(p_url($page, $params + ['page' => $pg['page'] - 1])) . '" rel="prev">‹ Précédente</a>';
+    for ($i = 1; $i <= $pg['pages']; $i++) {
+        if ($pg['pages'] > 9 && $i !== 1 && $i !== $pg['pages'] && abs($i - $pg['page']) > 2) {
+            if ($i === 2 || $i === $pg['pages'] - 1) $h .= '<span aria-hidden="true">…</span>';
+            continue;
+        }
+        $h .= $i === $pg['page']
+            ? '<span aria-current="page">' . $i . '</span>'
+            : '<a href="' . e(p_url($page, $params + ['page' => $i > 1 ? $i : null])) . '">' . $i . '</a>';
+    }
+    if ($pg['page'] < $pg['pages']) $h .= '<a href="' . e(p_url($page, $params + ['page' => $pg['page'] + 1])) . '" rel="next">Suivante ›</a>';
+    return $h . '</nav>';
+}
+
 /** En-tête commun. $rubrique : accueil | ministere | projets | actualites. $carte charge Leaflet. */
 function p_entete(string $titre, string $description, string $rubrique, bool $carte = false): void {
     require __DIR__ . '/_entete.php';
