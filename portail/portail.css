@@ -209,3 +209,11 @@ main:focus{outline:none}
 .axe-numero{font-weight:800;background:var(--encre);color:#fff;border-radius:7px;padding:2px 9px;font-size:.85rem}
 .axe p{margin:4px 0 0}
 .chiffre[style*="--couleur"] b{color:var(--couleur)}
+
+/* ── Étape 2 : documents ── */
+.doc-carte{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);display:flex;flex-direction:column;box-shadow:var(--ombre);min-width:0}
+.doc-carte h3{margin:0;overflow-wrap:anywhere}
+.doc-carte h3 a{color:var(--encre);text-decoration:none}.doc-carte h3 a:hover{color:var(--vert);text-decoration:underline}
+.doc-carte .pastille{margin-left:6px}
+.recherche-docs{display:flex;gap:10px;margin-bottom:18px;max-width:620px}
+.recherche-docs input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--trait);border-radius:10px;font:inherit}
