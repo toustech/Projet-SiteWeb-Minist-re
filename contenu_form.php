@@ -48,7 +48,7 @@ require __DIR__ . '/header.php';
             <?php if ($t === 'image'): ?>
               <img src="<?= e((string)$v) ?>" alt="" style="max-height:88px;border-radius:8px;border:1px solid var(--line)">
             <?php else: ?>
-              <a href="<?= e((string)$v) ?>" target="_blank" rel="noopener">📄 Fichier actuel</a>
+              <a href="<?= e((string)$v) ?>" target="_blank" rel="noopener"><?= icone_svg('fichier') ?> Fichier actuel</a>
             <?php endif; ?>
             <label style="display:inline-flex;align-items:center;gap:6px;font-weight:400;font-size:.85rem;cursor:pointer"><input type="checkbox" name="<?= $nom ?>_suppr" value="1" style="width:auto"> Retirer</label>
           </div>

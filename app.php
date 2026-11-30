@@ -308,6 +308,27 @@ const MESSAGES_STATUTS = ['nouveau' => 'Nouveau', 'en_cours' => 'En cours', 'tra
 /* ── Helpers ───────────────────────────────────────────────────── */
 function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
+/* Date affichée en jj/mm/aaaa (et hh:mm si $heure) ; '' si vide ou invalide */
+function date_fr(?string $valeur, bool $heure = false): string {
+    $v = trim((string)$valeur);
+    if ($v === '' || str_starts_with($v, '0000-00-00')) return '';
+    $d = date_create($v);
+    if (!$d || !preg_match('/^\d{4}-\d{2}-\d{2}/', $v)) return '';
+    return $d->format($heure ? 'd/m/Y H:i' : 'd/m/Y');
+}
+
+/* Petites icônes SVG (remplacent les émojis du back-office) */
+function icone_svg(string $nom): string {
+    $traits = [
+        'point'   => '<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
+        'route'   => '<path d="M8 3 4 21M16 3l4 18M12 4v3M12 10v3M12 16v3"/>',
+        'gps'     => '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+        'fichier' => '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
+    ];
+    return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+         . ($traits[$nom] ?? '') . '</svg>';
+}
+
 /* URL sûre pour un lien : http(s) absolu ou chemin local « /… ». Tout le reste
  * (javascript:, data:, vbscript:, //hôte…) est refusé → null. Évite le XSS par lien. */
 function url_sure(?string $u): ?string {

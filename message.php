@@ -16,7 +16,7 @@ require __DIR__ . '/header.php';
 ?>
 <div style="margin-bottom:16px"><a href="<?= APP_BASE ?>/messages.php" class="muted">← Retour aux messages</a></div>
 <h1><?= e($m['reference'] ?? ('Message #' . $m['id'])) ?></h1>
-<p class="muted" style="margin:4px 0 18px">Reçu le <?= e(date('d/m/Y à H:i', strtotime($m['cree_le']))) ?></p>
+<p class="muted" style="margin:4px 0 18px">Reçu le <?= e(date_fr($m['cree_le'], true)) ?></p>
 
 <div class="grid2" style="align-items:start">
   <div class="card" style="padding:22px">
@@ -46,7 +46,7 @@ require __DIR__ . '/header.php';
       </select>
       <label for="m-note">Note interne</label>
       <textarea id="m-note" name="note_interne" rows="4" maxlength="5000"><?= e((string)$m['note_interne']) ?></textarea>
-      <?php if ($m['traite_par']): ?><p class="muted" style="font-size:.82rem;margin:8px 0 0">Dernière mise à jour par <?= e($m['traite_par']) ?> le <?= e(date('d/m/Y H:i', strtotime($m['maj_le']))) ?></p><?php endif; ?>
+      <?php if ($m['traite_par']): ?><p class="muted" style="font-size:.82rem;margin:8px 0 0">Dernière mise à jour par <?= e($m['traite_par']) ?> le <?= e(date_fr($m['maj_le'], true)) ?></p><?php endif; ?>
       <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <button class="btn btn-pri" type="submit">Enregistrer</button>
       </div>

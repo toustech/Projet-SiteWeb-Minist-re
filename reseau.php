@@ -35,7 +35,7 @@ require __DIR__ . '/header.php';
         <td><?= e($a['nom']) ?><?php if ($a['commentaire']): ?><br><span class="muted" style="font-size:.82rem"><?= e(mb_strimwidth($a['commentaire'],0,70,'…')) ?></span><?php endif; ?></td>
         <td><span class="tag2" style="background:<?= $c ?>18;color:<?= $c ?>"><?= e(ETATS_RESEAU[$a['etat']] ?? $a['etat']) ?></span></td>
         <td><?= $a['longueur_km']!==null ? e(rtrim(rtrim(number_format((float)$a['longueur_km'],2,',',' '),'0'),',')).' km' : '—' ?></td>
-        <td class="muted" style="font-size:.82rem"><?= e(substr((string)$a['maj_le'],0,16)) ?></td>
+        <td class="muted" style="font-size:.82rem"><?= e(date_fr($a['maj_le'], true)) ?></td>
         <td style="white-space:nowrap">
           <a class="btn btn-o" href="<?= APP_BASE ?>/reseau_form.php?id=<?= (int)$a['id'] ?>">Modifier</a>
           <?php if (utilisateur()['role'] === 'admin'): ?>

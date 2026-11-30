@@ -10,7 +10,7 @@ declare(strict_types=1);
 function ressources(): array {
     return [
         'actualites' => [
-            'label' => 'Actualités', 'singulier' => 'actualité', 'icone' => '📰',
+            'label' => 'Actualités', 'singulier' => 'actualité',
             'champs' => [
                 ['titre', 'Titre', 'text', true, null],
                 ['categorie', 'Catégorie', 'select', true, ['Communiqué','Chantier','Agenda','Nomination','Partenariat']],
@@ -24,7 +24,7 @@ function ressources(): array {
             'tri' => 'date_pub DESC, id DESC',
         ],
         'demarches' => [
-            'label' => 'Démarches', 'singulier' => 'démarche', 'icone' => '🗂️',
+            'label' => 'Démarches', 'singulier' => 'démarche',
             'champs' => [
                 ['titre', 'Intitulé de la démarche', 'text', true, null],
                 ['public_cible', 'Public concerné', 'text', false, null],
@@ -39,7 +39,7 @@ function ressources(): array {
             'tri' => 'titre ASC',
         ],
         'documents' => [
-            'label' => 'Documents & textes', 'singulier' => 'document', 'icone' => '📄',
+            'label' => 'Documents & textes', 'singulier' => 'document',
             'champs' => [
                 ['titre', 'Titre', 'text', true, null],
                 ['type_doc', 'Type', 'select', true, ['Communiqué','Loi','Décret','Arrêté','Rapport','Guide',"Appel d'offres"]],
@@ -54,7 +54,7 @@ function ressources(): array {
             'tri' => 'annee DESC, titre ASC',
         ],
         'alertes' => [
-            'label' => 'Alertes / Info trafic', 'singulier' => 'alerte', 'icone' => '📣',
+            'label' => 'Alertes / Info trafic', 'singulier' => 'alerte',
             'champs' => [
                 ['message', 'Message affiché', 'textarea', true, null],
                 ['niveau', 'Niveau', 'select', true, ['info'=>'Information','travaux'=>'Travaux / déviation','urgent'=>'Urgent']],
@@ -67,7 +67,7 @@ function ressources(): array {
             'tri' => 'date_debut DESC, id DESC',
         ],
         'verifications' => [
-            'label' => 'Vrai ou faux', 'singulier' => 'vérification', 'icone' => '✅',
+            'label' => 'Vrai ou faux', 'singulier' => 'vérification',
             'champs' => [
                 ['affirmation', 'Affirmation vérifiée', 'textarea', true, null],
                 ['verdict', 'Verdict', 'select', true, ['vrai'=>'Vrai','faux'=>'Faux','trompeur'=>'Trompeur']],
@@ -80,7 +80,7 @@ function ressources(): array {
             'tri' => 'date_pub DESC, id DESC',
         ],
         'regions' => [
-            'label' => 'Régions (DRI)', 'singulier' => 'région', 'icone' => '📍',
+            'label' => 'Régions (DRI)', 'singulier' => 'région',
             'champs' => [
                 ['nom', 'Région', 'text', true, null],
                 ['chef_lieu', 'Chef-lieu', 'text', false, null],
@@ -96,7 +96,7 @@ function ressources(): array {
             'tri' => 'ordre ASC, nom ASC',
         ],
         'structures' => [
-            'label' => 'Organigramme', 'singulier' => 'structure', 'icone' => '🏛️',
+            'label' => 'Organigramme', 'singulier' => 'structure',
             'champs' => [
                 ['sigle', 'Sigle', 'text', true, null],
                 ['nom', 'Dénomination', 'text', true, null],
@@ -111,7 +111,7 @@ function ressources(): array {
             'tri' => 'ordre ASC, id ASC',
         ],
         'programmes' => [
-            'label' => 'Budget (programmes)', 'singulier' => 'ligne budgétaire', 'icone' => '💰',
+            'label' => 'Budget (programmes)', 'singulier' => 'ligne budgétaire',
             'champs' => [
                 ['libelle', 'Libellé du programme', 'text', true, null],
                 ['budget_md', 'Budget (Md FCFA)', 'decimal', true, null],

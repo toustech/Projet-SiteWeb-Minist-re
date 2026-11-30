@@ -63,7 +63,7 @@ require __DIR__ . '/header.php';
         <td><?= e($p['region']) ?></td>
         <td><div style="display:flex;align-items:center;gap:9px"><div class="bar"><i style="width:<?= (int)$p['avancement_physique'] ?>%"></i></div><b style="font-size:.84rem"><?= (int)$p['avancement_physique'] ?>%</b></div></td>
         <td><span class="tag2 s-<?= e($p['statut']) ?>"><?= e(STATUTS[$p['statut']] ?? $p['statut']) ?></span></td>
-        <td class="muted" style="font-size:.84rem"><?= e(date('d/m/Y', strtotime($p['maj_le']))) ?></td>
+        <td class="muted" style="font-size:.84rem"><?= e(date_fr($p['maj_le'])) ?></td>
         <td style="text-align:right;white-space:nowrap">
           <a class="btn btn-o" style="padding:6px 11px" href="<?= APP_BASE ?>/projet_form.php?id=<?= (int)$p['id'] ?>">Modifier</a>
           <?php if (utilisateur()['role']==='admin'): ?>

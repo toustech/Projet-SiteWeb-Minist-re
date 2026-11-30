@@ -45,11 +45,11 @@ require __DIR__ . '/header.php';
   <label>Localisation géographique</label>
   <p class="muted" style="font-size:.84rem;margin:0 0 8px">Pour un ouvrage ponctuel (pont, port, bâtiment…), placez un point. Pour une route, tracez l'itinéraire : la longueur se calcule automatiquement et le site colorera la portion réalisée selon l'avancement.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-    <button type="button" class="btn btn-o" id="btnPoint">📍 Placer le point</button>
-    <button type="button" class="btn btn-o" id="btnRoute">🛣️ Tracer la route</button>
+    <button type="button" class="btn btn-o" id="btnPoint"><?= icone_svg('point') ?> Placer le point</button>
+    <button type="button" class="btn btn-o" id="btnRoute"><?= icone_svg('route') ?> Tracer la route</button>
     <button type="button" class="btn btn-o" id="btnUndo">↶ Annuler le dernier point</button>
     <button type="button" class="btn btn-o" id="btnClear">Effacer</button>
-    <button type="button" class="btn btn-o" id="btnGPS">🎯 Ma position (GPS)</button>
+    <button type="button" class="btn btn-o" id="btnGPS"><?= icone_svg('gps') ?> Ma position (GPS)</button>
   </div>
   <div id="pickmap" style="height:330px;border:1px solid var(--line);border-radius:10px;overflow:hidden"></div>
   <p id="geoInfo" class="muted" style="font-size:.84rem;margin:8px 0 0"></p>
@@ -111,7 +111,7 @@ require __DIR__ . '/header.php';
       <ul style="list-style:none;padding:0;margin:12px 0 0;font-size:.85rem">
         <?php foreach ($hist as $h): ?>
         <li style="padding:9px 0;border-bottom:1px solid var(--line)">
-          <b><?= e($h['action']) ?></b> <span class="muted">· <?= e(date('d/m/Y H:i', strtotime($h['le']))) ?></span><br>
+          <b><?= e($h['action']) ?></b> <span class="muted">· <?= e(date_fr($h['le'], true)) ?></span><br>
           <?php if ($h['resume']): ?><span class="muted"><?= e($h['resume']) ?></span><br><?php endif; ?>
           <?php if ($h['source']): ?><span class="muted" style="font-size:.78rem">Source : <?= e($h['source']) ?></span> <?php endif; ?>
           <span class="muted" style="font-size:.78rem"><?= e($h['par_user']) ?></span>

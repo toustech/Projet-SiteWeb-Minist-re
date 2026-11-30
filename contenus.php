@@ -17,13 +17,13 @@ function _aff($type, $champs, $col, $val) {
     foreach ($champs as [$nom,, $t,, $opts]) if ($nom === $col) {
         if ($t === 'checkbox') return $val ? 'Oui' : 'Non';
         if ($t === 'select' && is_array($opts) && array_is_list($opts) === false) return $opts[$val] ?? $val;
-        if ($t === 'date' && $val) return date('d/m/Y', strtotime($val));
+        if ($t === 'date' && $val) return date_fr($val);
     }
     return $val;
 }
 ?>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px">
-  <h1><?= e($r['icone']) ?> <?= e($r['label']) ?></h1>
+  <h1><?= e($r['label']) ?></h1>
   <a class="btn btn-pri" href="<?= APP_BASE ?>/contenu_form.php?type=<?= e($type) ?>"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Ajouter : <?= e($r['singulier']) ?></a>
 </div>
 

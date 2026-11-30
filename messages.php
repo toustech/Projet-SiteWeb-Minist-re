@@ -45,7 +45,7 @@ require __DIR__ . '/header.php';
     <?php else: foreach ($lignes as $m): ?>
       <tr>
         <td><a href="<?= APP_BASE ?>/message.php?id=<?= (int)$m['id'] ?>" style="font-weight:700"><?= e($m['reference'] ?? ('#' . $m['id'])) ?></a></td>
-        <td class="muted" style="font-size:.86rem;white-space:nowrap"><?= e(date('d/m/Y H:i', strtotime($m['cree_le']))) ?></td>
+        <td class="muted" style="font-size:.86rem;white-space:nowrap"><?= e(date_fr($m['cree_le'], true)) ?></td>
         <td><?= e($m['nom']) ?></td>
         <td><?= e($m['objet']) ?></td>
         <td><?= e((string)$m['region']) ?></td>
